@@ -1,50 +1,23 @@
 import pygame
 from player import Player
-
-#FUNÇÃO FÓRMULA PARA CALCULAR AUTOMATICAMENTE TAMANHO DE OBJETOS
-def retangulo(x1, y1, x2, y2):
-    return pygame.Rect(x1, y1, x2 - x1, y2 - y1)
-
-largura = 1200
-altura = 896
+from cenas import cenarios
+from settings import WIDTH, HEIGHT
 
 # CENAS E SEUS CAMINHOS 
 tela_inicial = pygame.image.load("src/imagens/Tela_inicial.jpg")
-tela_inicial = pygame.transform.scale(tela_inicial, (largura, altura))
-casa = pygame.image.load("src/imagens/casa.jpg")
-casa = pygame.transform.scale(casa, (largura, altura))
+tela_inicial = pygame.transform.scale(tela_inicial, (WIDTH, HEIGHT))
+fundos = {}
+for nome, info in cenarios.items():
+    imagem = pygame.image.load(info["imagem"])
+    fundos[nome] = pygame.transform.scale(imagem, (WIDTH, HEIGHT))
 
 #COLISÕES E AFINS
 jogador = Player(850, 640)
-paredes = [
-    retangulo(69, 157, 170, 415),      
-    retangulo(42, 44, 598, 386),         
-    retangulo(42, 45, 60, 855),          
-    retangulo(42, 839, 438, 895),        
-    retangulo(543, 841, 1160, 895),      
-    retangulo(599, 43, 619, 714),        
-    retangulo(602, 228, 1141, 506),      
-    retangulo(1141, 229, 1157, 854),
-    retangulo(179, 265, 603, 409),       
-    retangulo(55, 486, 154, 840),        
-    retangulo(803, 737, 1067, 838),      
-    retangulo(866, 456, 1045, 555),      
-    retangulo(794, 432, 850, 544),       
-    retangulo(634, 498, 673, 546),       
-    retangulo(1074, 498, 1127, 541),
-    retangulo(425, 614, 590, 728),       
-    retangulo(478, 572, 537, 611),       
-    retangulo(365, 642, 421, 703),      
-    retangulo(477, 618, 535, 770),      
-    retangulo(722, 792, 778, 829),       
-    retangulo(1085, 806, 1130, 827),     
-
-]
 
 # CONFIGURAÇÕES DA ENGINE
 relogio = pygame.time.Clock()
 pygame.init()
-janela = pygame.display.set_mode((largura, altura))
+janela = pygame.display.set_mode((WIDTH, HEIGHT))
 pygame.display.set_caption("Pelas Ruas Que Andei")
 cena = "inicio"
 
@@ -74,20 +47,16 @@ while game_ativo:
 
     if cena == "inicio":
         janela.blit(tela_inicial, (0, 0))
-    elif cena == "casa":
-        janela.blit(casa, (0, 0))
+    elif cena in cenarios:
+        info = cenarios[cena]
         teclas = pygame.key.get_pressed()
-        jogador.move(teclas, paredes)
+        jogador.move(teclas, info["paredes"])
         jogador.update()
-        janela.blit(casa, (0, 0))
+        janela.blit(fundos[cena], (0, 0))
         jogador.draw(janela)
-
-        #DESENHAR AS PAREDES PARA VISUALIZAÇÃO APENAS, DEVE SER REMVOIDO DEPOIS VIU
-        for parede in paredes:
-            pygame.draw.rect(janela, (255, 0, 0), parede, 2)
-
-
-
+        for area, base in info["sobreposicao"]:
+            if jogador.rect.bottom < base:
+                janela.blit(fundos[cena], area.topleft, area)
 
     pygame.display.flip()
     relogio.tick(60)
