@@ -82,3 +82,5 @@ class Player:
         visual = pygame.Rect(0, 0, 60, 180)
         visual.midbottom = self.rect.midbottom
         pygame.draw.rect(screen, (70, 160, 255), visual)
+        #RETÂNGULO DA COLISÃO DOS PÉS
+        pygame.draw.rect(screen, (255, 255, 0), self.rect, 2)
