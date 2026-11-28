@@ -3,7 +3,7 @@ from settings import *
 
 class Player:
     def __init__(self, x, y):
-        self.rect = pygame.Rect(x, y, 28, 28)
+        self.rect = pygame.Rect(x, y, 60, 28)
 
         self.speed = PLAYER_SPEED
         self.lives = PLAYER_LIVES
@@ -79,4 +79,6 @@ class Player:
             if now // 150 % 2 == 0:
                 return
 
-        pygame.draw.rect(screen, (70, 160, 255), self.rect, border_radius=8)
+        visual = pygame.Rect(0, 0, 60, 180)
+        visual.midbottom = self.rect.midbottom
+        pygame.draw.rect(screen, (70, 160, 255), visual)
