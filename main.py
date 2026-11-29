@@ -4,6 +4,10 @@ from cenas import cenarios
 from settings import WIDTH, HEIGHT
 
 # CENAS E SEUS CAMINHOS 
+def posicionar_jogador(jogador, nome_cena):
+    spawn_x, spawn_y = cenarios[nome_cena]["spawn"]
+    jogador.rect.topleft = (spawn_x, spawn_y)
+
 tela_inicial = pygame.image.load("src/imagens/Tela_inicial.jpg")
 tela_inicial = pygame.transform.scale(tela_inicial, (WIDTH, HEIGHT))
 fundos = {}
@@ -37,13 +41,12 @@ while game_ativo:
             if cena == "inicio":
                 if botao_jogar.collidepoint(evento.pos):
                     cena = "casa"
+                    posicionar_jogador(jogador, cena)
                 elif botao_sair.collidepoint(evento.pos):
                     game_ativo = False
                 elif botao_creditos.collidepoint(evento.pos):
                     cena = "creditos"
-            elif cena == "casa":
-                print(evento.pos)
-    
+
 
     if cena == "inicio":
         janela.blit(tela_inicial, (0, 0))
