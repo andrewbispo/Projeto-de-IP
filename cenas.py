@@ -37,11 +37,28 @@ sobreposicao_casa = [
     (retangulo(1076, 697, 1140, 832), 827),  #vaso direita
 ]
 
+interacoes_casa = [
+    {
+        "id": "vaso_esquerdo",
+        "area": retangulo(705, 700, 795, 830),
+        "acao": "dialogo",
+        "texto": "Minha avó ama plantas, elas estão por toda a parte.",
+    },
+    {
+        "id": "vaso_direito",
+        "area": retangulo(1076, 697, 1140, 832),
+        "acao": "dialogo",
+        "texto": "Eu tenho quase certeza que é esse daqui...",
+    },
+]
+
 cenarios = {
     "casa": {
         "imagem": "src/imagens/casa.jpg",
         "spawn": (850, 640),
         "paredes": paredes_casa,
         "sobreposicao": sobreposicao_casa,
+        "interacoes": interacoes_casa,
     }
+
 }

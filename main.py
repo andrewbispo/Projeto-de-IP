@@ -18,12 +18,33 @@ for nome, info in cenarios.items():
 #COLISÕES E AFINS
 jogador = Player(850, 640)
 
+#COLETÁVEIS
+nomes_itens = {
+    "chave_vovo": "Chave da vovó",
+}
+
 # CONFIGURAÇÕES DA ENGINE
 relogio = pygame.time.Clock()
 pygame.init()
 janela = pygame.display.set_mode((WIDTH, HEIGHT))
-pygame.display.set_caption("Pelas Ruas Que Andei")
+
+#AQUI SAO OS ARQUIVOS TRANSPARENTES QUE SÃO USADOS AO LONGO DO JOGO
+caixa_dialogo = pygame.image.load(
+    "src/imagens/caixa_dialogo.png"
+).convert_alpha()
+
+painel_inventario = pygame.image.load(
+    "src/imagens/inventario_layout.png"
+).convert_alpha()
+# -------------------------------------------------------------------------
+
+pygame.display.set_caption("Pelas Ruas Que Andei") #NOME QUE APARECE NA JANELA DO JOGO
 cena = "inicio"
+inventario_aberto = False
+dialogo_aberto = False
+texto_dialogo = "Minha avó ama plantas, elas estão por toda a parte."
+fonte_titulo = pygame.font.Font(None, 44)
+fonte_item = pygame.font.Font(None, 30)
 
 # BOTÕES DA TELA INICIAL
 botao_jogar = pygame.Rect(444, 394, 310, 124)
@@ -46,6 +67,9 @@ while game_ativo:
                     game_ativo = False
                 elif botao_creditos.collidepoint(evento.pos):
                     cena = "creditos"
+        if evento.type == pygame.KEYDOWN:  #TECLAS DO TECLADO
+            if evento.key == pygame.K_TAB and cena in cenarios:
+                inventario_aberto = not inventario_aberto
 
 
     if cena == "inicio":
@@ -60,6 +84,31 @@ while game_ativo:
         for area, base in info["sobreposicao"]:
             if jogador.rect.bottom < base:
                 janela.blit(fundos[cena], area.topleft, area)
+
+
+
+
+    if inventario_aberto:
+        painel_x = (WIDTH - painel_inventario.get_width())//2
+        painel_y = (HEIGHT - painel_inventario.get_height()) // 2
+        janela.blit(painel_inventario, (painel_x, painel_y))
+
+        for indice, item_id in enumerate(sorted(jogador.inventario)):
+            nome = nomes_itens[item_id]
+            texto = fonte_item.render(nome, True, (255, 255, 255))
+            janela.blit(
+                texto,
+                (painel_x + 24, painel_y + 90 + indice * 38),
+            )
+
+    if dialogo_aberto:
+        caixa_rect = caixa_dialogo.get_rect(
+            midbottom=(WIDTH // 2, HEIGHT - 20)
+        )
+        janela.blit(caixa_dialogo, caixa_rect)
+
+        texto = fonte_item.render(texto_dialogo, True, (35, 35, 35))
+        janela.blit(texto, (caixa_rect.x + 38, caixa_rect.y + 72))
 
     pygame.display.flip()
     relogio.tick(60)

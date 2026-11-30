@@ -6,6 +6,7 @@ class Player:
         self.rect = pygame.Rect(x, y, 60, 28)
         self.estado = "parado"
         self.direcao = "baixo"
+        self.inventario = set()
 
         self.speed = PLAYER_SPEED
         self.lives = PLAYER_LIVES
@@ -14,6 +15,11 @@ class Player:
         self.boost_end = 0
 
         self.invulnerable_until = 0
+
+    def adicionar_item(self, item_id):
+        self.inventario.add(item_id)
+    def possui_item(self, item_id):
+        return item_id in self.inventario
 
     def move(self, keys, walls):
         dx = 0
