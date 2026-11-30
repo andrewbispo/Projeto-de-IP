@@ -1,12 +1,23 @@
+from pathlib import Path
+
 import pygame
 from settings import *
 
 class Player:
+    SPRITE_SCALE = 3.5
+    DIRECTION_NAMES = {
+        "cima": "north",
+        "baixo": "south",
+        "esquerda": "west",
+        "direita": "east",
+    }
+
     def __init__(self, x, y):
         self.rect = pygame.Rect(x, y, 60, 28)
         self.estado = "parado"
         self.direcao = "baixo"
         self.inventario = set()
+        self.sprites = self.load_sprites()
 
         self.speed = PLAYER_SPEED
         self.lives = PLAYER_LIVES
@@ -20,6 +31,31 @@ class Player:
         self.inventario.add(item_id)
     def possui_item(self, item_id):
         return item_id in self.inventario
+
+    def load_sprites(self):
+        sprites = {"parado": {}, "andando": {}}
+        sprite_dir = Path("src/sprites/courier/assets")
+
+        for direction, folder in self.DIRECTION_NAMES.items():
+            for state, action in (("parado", "idle"), ("andando", "walk")):
+                frame_dir = sprite_dir / action / folder
+                frames = []
+
+                for frame_path in sorted(frame_dir.glob("*.png")):
+                    frame = pygame.image.load(str(frame_path))
+                    size = (
+                        round(frame.get_width() * self.SPRITE_SCALE),
+                        round(frame.get_height() * self.SPRITE_SCALE),
+                    )
+                    frames.append(pygame.transform.scale(frame, size))
+
+                if not frames:
+                    raise FileNotFoundError(
+                        f"Nenhuma sprite encontrada em {frame_dir}"
+                    )
+                sprites[state][direction] = frames
+
+        return sprites
 
     def move(self, keys, walls):
         dx = 0
@@ -36,6 +72,15 @@ class Player:
 
         if keys[pygame.K_d]:
             dx = self.speed
+
+        if dx or dy:
+            self.estado = "andando"
+            if abs(dx) > abs(dy):
+                self.direcao = "direita" if dx > 0 else "esquerda"
+            else:
+                self.direcao = "baixo" if dy > 0 else "cima"
+        else:
+            self.estado = "parado"
 
         # Movimento horizontal
         self.rect.x += dx
@@ -87,6 +132,16 @@ class Player:
             if now // 150 % 2 == 0:
                 return
 
-        visual = pygame.Rect(0, 0, 60, 180)
-        visual.midbottom = self.rect.midbottom
-        pygame.draw.rect(screen, (70, 160, 255), visual)
+        frames = self.sprites[self.estado][self.direcao]
+        frame_duration = 100 if self.estado == "andando" else 300
+        frame_index = now // frame_duration % len(frames)
+        sprite = frames[frame_index]
+
+        pivot_x, pivot_y = (32, 51) if self.estado == "andando" else (24, 47)
+        position = sprite.get_rect(
+            topleft=(
+                self.rect.centerx - round(pivot_x * self.SPRITE_SCALE),
+                self.rect.bottom - round(pivot_y * self.SPRITE_SCALE),
+            )
+        )
+        screen.blit(sprite, position)
