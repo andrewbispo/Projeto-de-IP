@@ -3,7 +3,7 @@ from player import Player
 from cenas import cenarios
 from settings import WIDTH, HEIGHT
 
-# CENAS E SEUS CAMINHOS 
+#CENAS E SEUS CAMINHOS 
 def posicionar_jogador(jogador, nome_cena):
     spawn_x, spawn_y = cenarios[nome_cena]["spawn"]
     jogador.rect.topleft = (spawn_x, spawn_y)
@@ -15,12 +15,14 @@ for nome, info in cenarios.items():
     imagem = pygame.image.load(info["imagem"])
     fundos[nome] = pygame.transform.scale(imagem, (WIDTH, HEIGHT))
 
+
 #COLISÕES E AFINS
 jogador = Player(850, 640)
 
 #COLETÁVEIS
 nomes_itens = {
     "chave_vovo": "Chave da vovó",
+    "cartao_vem": "Cartão VEM"
 }
 
 # CONFIGURAÇÕES DA ENGINE
@@ -42,7 +44,7 @@ pygame.display.set_caption("Pelas Ruas Que Andei") #NOME QUE APARECE NA JANELA D
 cena = "inicio"
 inventario_aberto = False
 dialogo_aberto = False
-texto_dialogo = "Minha avó ama plantas, elas estão por toda a parte."
+texto_dialogo = "Minha avó ama plantas. Elas estão por toda a parte."
 fonte_titulo = pygame.font.Font(None, 44)
 fonte_item = pygame.font.Font(None, 30)
 
@@ -51,9 +53,29 @@ botao_jogar = pygame.Rect(444, 394, 310, 124)
 botao_sair = pygame.Rect(443, 537, 312, 122)
 botao_creditos = pygame.Rect(953, 777, 199, 78)
 
+
+##FUNÇÃO PARA INTERAÇÃO DA PERSONAGEM COM O AMBIENTE (objetos mais próximos)
+def interagir(jogador, interacoes):
+    mais_proximo = None
+    distancia_min = None
+
+    for interacao in interacoes:
+        area_objeto = interacao["area"]
+        if jogador.rect.colliderect(area_objeto):
+            diferenca_x = jogador.rect.centerx - area_objeto.centerx
+            diferenca_y = jogador.rect.centery - area_objeto.centery
+            distancia = diferenca_x ** 2 + diferenca_y ** 2
+
+            if distancia_min == None or distancia<distancia_min:
+                distancia_min = distancia
+                mais_proximo = interacao
+    return mais_proximo
+
+
 game_ativo = True
 
 while game_ativo:
+    interacao_solicitada = False
 
     for evento in pygame.event.get():
         if evento.type == pygame.QUIT: #CASO O EVENTO SEJA SAIR
@@ -70,6 +92,9 @@ while game_ativo:
         if evento.type == pygame.KEYDOWN:  #TECLAS DO TECLADO
             if evento.key == pygame.K_TAB and cena in cenarios:
                 inventario_aberto = not inventario_aberto
+                ##BOTAO PARA INTERAGIR = ENTER/RETURN
+            elif evento.key == pygame.K_RETURN and cena in cenarios and not inventario_aberto and not dialogo_aberto:
+                interacao_solicitada = True
 
 
     if cena == "inicio":
@@ -79,6 +104,7 @@ while game_ativo:
         teclas = pygame.key.get_pressed()
         jogador.move(teclas, info["paredes"])
         jogador.update()
+
         janela.blit(fundos[cena], (0, 0))
         jogador.draw(janela)
         for area, base in info["sobreposicao"]:

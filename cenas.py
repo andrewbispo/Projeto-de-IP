@@ -37,7 +37,7 @@ sobreposicao_casa = [
     (retangulo(1076, 697, 1140, 832), 827),  #vaso direita
 ]
 
-interacoes_casa = [
+interacoes = [
     {
         "id": "vaso_esquerdo",
         "area": retangulo(705, 700, 795, 830),
@@ -48,7 +48,7 @@ interacoes_casa = [
         "id": "vaso_direito",
         "area": retangulo(1076, 697, 1140, 832),
         "acao": "dialogo",
-        "texto": "Eu tenho quase certeza que é esse daqui...",
+        "texto": "Você encontrou a chave do quarto.",
     },
 ]
 
@@ -58,7 +58,7 @@ cenarios = {
         "spawn": (850, 640),
         "paredes": paredes_casa,
         "sobreposicao": sobreposicao_casa,
-        "interacoes": interacoes_casa,
+        "interacoes": interacoes,
     }
 
 }
