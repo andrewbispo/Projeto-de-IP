@@ -87,7 +87,7 @@ interacoes = [
 
 cenarios = {
     "casa": {
-        "imagem": "src/imagens/casa.jpg",
+        "imagem": "src/imagens/casa.png",
         "spawn": (850, 640),
         "paredes": paredes_casa,
         "sobreposicao": sobreposicao_casa,
