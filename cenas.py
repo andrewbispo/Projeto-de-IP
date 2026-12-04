@@ -1,4 +1,7 @@
 import pygame
+from classes.coletavel import Coletavel
+
+
 def retangulo(x1, y1, x2, y2):
     return pygame.Rect(x1, y1, x2 - x1, y2 - y1)
 
@@ -37,6 +40,36 @@ sobreposicao_casa = [
     (retangulo(1076, 697, 1140, 832), 827),  #vaso direita
 ]
 
+coletaveis_casa = [
+    Coletavel(
+        item_id="chave_vovo",
+        nome="Chave da vovó",
+        imagem="src/sprites/coletaveis/key_A_bronze.png",
+        posicao=(940, 648),
+        tamanho=(32, 32),
+        rotacao=90,
+        area_interacao=retangulo(908, 612, 972, 684),
+    ),
+    Coletavel(
+        item_id="dinheiro",
+        nome="Dinheiro",
+        imagem="src/sprites/coletaveis/dinheiro.png",
+        posicao=(450, 580),
+        tamanho=(32, 32),
+        rotacao=0,
+        area_interacao=retangulo(380, 540, 465, 625),
+    ),
+    Coletavel(
+        item_id="cartao_vem",
+        nome="Cartão VEM",
+        imagem="src/sprites/coletaveis/vem_sprite.png",
+        posicao=(1020, 480),
+        tamanho=(40, 40),
+        rotacao=0,
+        area_interacao=retangulo(995, 540, 1080, 620),
+    ),
+]
+
 interacoes = [
     {
         "id": "vaso_esquerdo",
@@ -48,7 +81,7 @@ interacoes = [
         "id": "vaso_direito",
         "area": retangulo(1076, 697, 1140, 832),
         "acao": "dialogo",
-        "texto": "Você encontrou a chave do quarto.",
+        "texto": "Essa planta parece muito bem cuidada.",
     },
 ]
 
@@ -58,6 +91,7 @@ cenarios = {
         "spawn": (850, 640),
         "paredes": paredes_casa,
         "sobreposicao": sobreposicao_casa,
+        "coletaveis": coletaveis_casa,
         "interacoes": interacoes,
     }
 

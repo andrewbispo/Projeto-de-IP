@@ -1,4 +1,5 @@
 import pygame
+from classes.coletavel import Coletavel
 from player import Player
 from cenas import cenarios
 from settings import WIDTH, HEIGHT
@@ -19,12 +20,6 @@ for nome, info in cenarios.items():
 #COLISÕES E AFINS
 jogador = Player(850, 640)
 
-#COLETÁVEIS
-nomes_itens = {
-    "chave_vovo": "Chave da vovó",
-    "cartao_vem": "Cartão VEM"
-}
-
 # CONFIGURAÇÕES DA ENGINE
 relogio = pygame.time.Clock()
 pygame.init()
@@ -38,6 +33,9 @@ caixa_dialogo = pygame.image.load(
 painel_inventario = pygame.image.load(
     "src/imagens/inventario_layout.png"
 ).convert_alpha()
+for info in cenarios.values():
+    for item in info["coletaveis"]:
+        item.carregar_sprite()
 # -------------------------------------------------------------------------
 
 pygame.display.set_caption("Pelas Ruas Que Andei") #NOME QUE APARECE NA JANELA DO JOGO
@@ -47,6 +45,11 @@ dialogo_aberto = False
 texto_dialogo = "Minha avó ama plantas. Elas estão por toda a parte."
 fonte_titulo = pygame.font.Font(None, 44)
 fonte_item = pygame.font.Font(None, 30)
+nomes_itens = {
+    item.item_id: item.nome
+    for info in cenarios.values()
+    for item in info["coletaveis"]
+}
 
 # BOTÕES DA TELA INICIAL
 botao_jogar = pygame.Rect(444, 394, 310, 124)
@@ -55,28 +58,31 @@ botao_creditos = pygame.Rect(953, 777, 199, 78)
 
 
 ##FUNÇÃO PARA INTERAÇÃO DA PERSONAGEM COM O AMBIENTE (objetos mais próximos)
-def interagir(jogador, interacoes):
+def interagir(jogador, interacoes, coletaveis):
     mais_proximo = None
     distancia_min = None
 
-    for interacao in interacoes:
-        area_objeto = interacao["area"]
+    alvos = [(interacao["area"], interacao) for interacao in interacoes]
+    alvos.extend(
+        (coletavel.area_interacao, coletavel) for coletavel in coletaveis
+        if not jogador.possui_item(coletavel.item_id)
+    )
+
+    for area_objeto, alvo in alvos:
         if jogador.rect.colliderect(area_objeto):
             diferenca_x = jogador.rect.centerx - area_objeto.centerx
             diferenca_y = jogador.rect.centery - area_objeto.centery
             distancia = diferenca_x ** 2 + diferenca_y ** 2
 
-            if distancia_min == None or distancia<distancia_min:
+            if distancia_min is None or distancia < distancia_min:
                 distancia_min = distancia
-                mais_proximo = interacao
+                mais_proximo = alvo
     return mais_proximo
 
 
 game_ativo = True
 
 while game_ativo:
-    interacao_solicitada = False
-
     for evento in pygame.event.get():
         if evento.type == pygame.QUIT: #CASO O EVENTO SEJA SAIR
             game_ativo = False
@@ -92,9 +98,21 @@ while game_ativo:
         if evento.type == pygame.KEYDOWN:  #TECLAS DO TECLADO
             if evento.key == pygame.K_TAB and cena in cenarios:
                 inventario_aberto = not inventario_aberto
-                ##BOTAO PARA INTERAGIR = ENTER/RETURN
-            elif evento.key == pygame.K_RETURN and cena in cenarios and not inventario_aberto and not dialogo_aberto:
-                interacao_solicitada = True
+            elif evento.key == pygame.K_e and cena in cenarios and not inventario_aberto:
+                if dialogo_aberto:
+                    dialogo_aberto = False
+                else:
+                    info = cenarios[cena]
+                    alvo = interagir(
+                        jogador,
+                        info["interacoes"],
+                        info["coletaveis"],
+                    )
+                    if isinstance(alvo, Coletavel):
+                        alvo.interagir(jogador)
+                    elif alvo:
+                        texto_dialogo = alvo["texto"]
+                        dialogo_aberto = True
 
 
     if cena == "inicio":
@@ -106,10 +124,12 @@ while game_ativo:
         jogador.update()
 
         janela.blit(fundos[cena], (0, 0))
-        jogador.draw(janela)
         for area, base in info["sobreposicao"]:
             if jogador.rect.bottom < base:
                 janela.blit(fundos[cena], area.topleft, area)
+        for item in info["coletaveis"]:
+            item.desenhar(janela, jogador)
+        jogador.draw(janela)
 
 
 
