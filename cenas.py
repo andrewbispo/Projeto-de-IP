@@ -46,7 +46,7 @@ coletaveis_casa = [
         nome="Chave da vovó",
         imagem="src/sprites/coletaveis/key_A_bronze.png",
         posicao=(940, 648),
-        tamanho=(32, 32),
+        tamanho=(20, 36),
         rotacao=90,
         area_interacao=retangulo(908, 612, 972, 684),
     ),
@@ -63,10 +63,10 @@ coletaveis_casa = [
         item_id="cartao_vem",
         nome="Cartão VEM",
         imagem="src/sprites/coletaveis/vem_sprite.png",
-        posicao=(1020, 480),
-        tamanho=(40, 40),
+        posicao=(890, 480),
+        tamanho=(30, 30),
         rotacao=0,
-        area_interacao=retangulo(995, 540, 1080, 620),
+        area_interacao=retangulo(850, 540, 940, 620),
     ),
 ]
 
