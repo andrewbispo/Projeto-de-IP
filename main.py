@@ -324,23 +324,36 @@ while game_ativo:
             (painel_x, painel_y),
         )
 
+        slots = [
+            (120, 90), (300, 90), (480, 90),
+            (120, 250), (300, 250), (480, 250),
+            (120, 420), (300, 420), (480, 420),
+        ]
+
         for indice, item_id in enumerate(sorted(jogador.inventario)):
+
+            if indice >= len(slots):
+                break
+
             sprite = sprites_inventario.get(item_id)
 
             if sprite:
+
                 sprite_inv = pygame.transform.scale(
                     sprite,
-                    (40, 40)
+                    (64, 64)
                 )
 
+                x, y = slots[indice]
 
-                janela.blit(
-                    sprite_inv,
-                    (
-                        painel_x + 20,
-                        painel_y + 80 + indice * 50
+                rect = sprite_inv.get_rect(
+                    center=(
+                        painel_x + x,
+                        painel_y + y
                     )
                 )
+
+                janela.blit(sprite_inv, rect)
 
     # Caixa de diálogo
     if dialogo_aberto:
