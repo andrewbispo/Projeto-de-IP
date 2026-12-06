@@ -333,7 +333,7 @@ while game_ativo:
                     (40, 40)
                 )
 
-<<<<<<< HEAD
+
                 janela.blit(
                     sprite_inv,
                     (
@@ -341,22 +341,6 @@ while game_ativo:
                         painel_y + 80 + indice * 50
                     )
                 )
-=======
-            texto = fonte_item.render(
-                nome,
-                True,
-                (255, 255, 255),
-            )
-
-            janela.blit(
-                texto,
-                (
-                    painel_x + 24,
-                    painel_y + 90 + indice * 38,
-                ),
-            )
->>>>>>> e6a94f666a703b5cae2918f8697131e5cd082fd6
-
 
     # Caixa de diálogo
     if dialogo_aberto:
