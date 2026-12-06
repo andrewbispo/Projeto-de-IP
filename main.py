@@ -38,6 +38,29 @@ for info in cenarios.values():
         item.carregar_sprite()
 # -------------------------------------------------------------------------
 
+#### ITENS COM NOME E CAMINHO DOS ÍCONES
+nomes_itens = {
+    "chave_vovo": "Chave do quarto da vovó",
+    "dinheiro": "Dinheiro",
+    "cartao_vem": "Cartão VEM",
+}
+
+icones_itens = {
+    "chave_vovo": pygame.image.load(
+        "src/sprites/coletaveis/key_A_bronze.png"
+    ).convert_alpha(),
+
+    "dinheiro": pygame.image.load(
+        "src/sprites/coletaveis/dinheiro.png"
+    ).convert_alpha(),
+
+    "cartao_vem": pygame.image.load(
+        "src/sprites/coletaveis/vem_sprite.png"
+    ).convert_alpha(),
+
+}
+
+
 pygame.display.set_caption("Pelas Ruas Que Andei") #NOME QUE APARECE NA JANELA DO JOGO
 cena = "inicio"
 inventario_aberto = False
@@ -156,5 +179,5 @@ while game_ativo:
         texto = fonte_item.render(texto_dialogo, True, (35, 35, 35))
         janela.blit(texto, (caixa_rect.x + 38, caixa_rect.y + 72))
 
-    pygame.display.flip()
+    pygame.display.flip() 
     relogio.tick(60)

@@ -80,8 +80,28 @@ interacoes = [
     {
         "id": "vaso_direito",
         "area": retangulo(1076, 697, 1140, 832),
-        "acao": "dialogo",
-        "texto": "Essa planta parece muito bem cuidada.",
+        "acao": "sequencia",
+        "item": "chave_vovo",
+        "cutscene": None,
+        "texto_repetido": "Esta planta parece bem cuidada. Acho que não há mais nada de interessante aqui.",
+        "passos": [
+            {
+                "tipo": "dialogo",
+                "texto": "Esta planta parece bem cuidada.",
+            },
+            {
+                "tipo": "cutscene",
+                "texto": "Primeira fala do personagem.",
+            },
+            {
+                "tipo": "cutscene",
+                "texto": "Segunda fala, se houver.",
+            },
+            {
+                "tipo": "recompensa",
+                "texto": "1x Chave do quarto da vovó adicionada ao inventário.",
+            },
+        ],
     },
 ]
 
