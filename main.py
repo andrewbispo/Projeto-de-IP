@@ -48,6 +48,11 @@ for info in cenarios.values():
     for item in info["coletaveis"]:
         item.carregar_sprite()
 
+sprites_inventario = {}
+
+for info in cenarios.values():
+    for item in info["coletaveis"]:
+        sprites_inventario[item.item_id] = item.sprite
 
 # Personagem
 jogador = Player(850, 640)
@@ -224,22 +229,22 @@ while game_ativo:
             (painel_x, painel_y),
         )
 
-        for indice, item_id in enumerate(
-            sorted(jogador.inventario)
-        ):
+        for indice, item_id in enumerate(sorted(jogador.inventario)):
+            sprite = sprites_inventario.get(item_id)
 
-            nome = nomes_itens.get(item_id, item_id)
+            if sprite:
+                sprite_inv = pygame.transform.scale(
+                    sprite,
+                    (40, 40)
+                )
 
-            texto = fonte_item.render(
-                nome,
-                True,
-                (255, 255, 255),
-            )
-
-            janela.blit(
-                texto,
-                (painel_x + 24, painel_y + 90 + indice * 38),
-            )
+                janela.blit(
+                    sprite_inv,
+                    (
+                        painel_x + 20,
+                        painel_y + 80 + indice * 50
+                    )
+                )
 
 
     # Caixa de diálogo
