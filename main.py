@@ -29,6 +29,7 @@ fundos = {}
 
 for nome, info in cenarios.items():
     imagem = pygame.image.load(info["imagem"]).convert()
+
     fundos[nome] = pygame.transform.scale(
         imagem, (WIDTH, HEIGHT)
     )
@@ -63,10 +64,12 @@ cena = "inicio"
 inventario_aberto = False
 dialogo_aberto = False
 
-texto_dialogo = "Minha avó ama plantas. Elas estão por toda a parte."
+texto_dialogo = ""
 
 fonte_item = pygame.font.Font(None, 30)
 
+
+# Nomes dos itens para mostrar no inventário
 nomes_itens = {
     item.item_id: item.nome
     for info in cenarios.values()
@@ -82,6 +85,7 @@ botao_creditos = pygame.Rect(953, 777, 199, 78)
 
 # Procura o objeto mais próximo para interagir
 def interagir(jogador, interacoes, coletaveis):
+
     mais_proximo = None
     distancia_min = None
 
@@ -97,9 +101,16 @@ def interagir(jogador, interacoes, coletaveis):
     )
 
     for area_objeto, alvo in alvos:
+
         if jogador.rect.colliderect(area_objeto):
-            diferenca_x = jogador.rect.centerx - area_objeto.centerx
-            diferenca_y = jogador.rect.centery - area_objeto.centery
+
+            diferenca_x = (
+                jogador.rect.centerx - area_objeto.centerx
+            )
+
+            diferenca_y = (
+                jogador.rect.centery - area_objeto.centery
+            )
 
             distancia = diferenca_x ** 2 + diferenca_y ** 2
 
@@ -110,6 +121,44 @@ def interagir(jogador, interacoes, coletaveis):
     return mais_proximo
 
 
+# Verifica se o jogador pode mudar de cenário
+def verificar_saida(jogador, info):
+
+    for saida in info.get("saidas", []):
+
+        if jogador.rect.colliderect(saida["area"]):
+
+            requisitos = saida.get("requisitos", [])
+
+            faltando = [
+                item
+                for item in requisitos
+                if not jogador.possui_item(item)
+            ]
+
+            if faltando:
+
+                nomes_faltando = [
+                    nomes_itens.get(item, item)
+                    for item in faltando
+                ]
+
+                texto = (
+                    "Você ainda precisa pegar: "
+                    + ", ".join(nomes_faltando)
+                )
+
+                return None, texto
+
+            destino = saida["destino"]
+
+            if destino in cenarios:
+                return destino, None
+
+    return None, None
+
+
+# Loop principal
 game_ativo = True
 
 while game_ativo:
@@ -119,48 +168,76 @@ while game_ativo:
         if evento.type == pygame.QUIT:
             game_ativo = False
 
+        # Cliques na tela inicial
         if evento.type == pygame.MOUSEBUTTONDOWN:
 
             if cena == "inicio":
 
                 if botao_jogar.collidepoint(evento.pos):
+
                     cena = "casa"
                     posicionar_jogador(jogador, cena)
 
                 elif botao_sair.collidepoint(evento.pos):
+
                     game_ativo = False
 
                 elif botao_creditos.collidepoint(evento.pos):
+
                     cena = "creditos"
 
+
+        # Eventos de teclado
         if evento.type == pygame.KEYDOWN:
 
-            if evento.key == pygame.K_TAB and cena in cenarios:
+            # Abre ou fecha o inventário
+            if (
+                evento.key == pygame.K_TAB
+                and cena in cenarios
+                and not dialogo_aberto
+            ):
+
                 inventario_aberto = not inventario_aberto
 
+
+            # Interações com a tecla E
             elif (
                 evento.key == pygame.K_e
                 and cena in cenarios
                 and not inventario_aberto
             ):
 
+                # Fecha o diálogo se já estiver aberto
                 if dialogo_aberto:
+
                     dialogo_aberto = False
 
                 else:
+
                     info = cenarios[cena]
 
-                    # Primeiro verifica se o personagem está em uma saída
-                    saida = info.get("saida")
+                    # Primeiro verifica as saídas
+                    destino, mensagem = verificar_saida(
+                        jogador,
+                        info,
+                    )
 
-                    if saida and jogador.rect.colliderect(saida["area"]):
-                        destino = saida["destino"]
+                    if destino:
 
                         cena = destino
                         posicionar_jogador(jogador, destino)
 
+                        dialogo_aberto = False
+                        inventario_aberto = False
+
+                    elif mensagem:
+
+                        texto_dialogo = mensagem
+                        dialogo_aberto = True
+
                     else:
-                        # Se não estiver na saída, interage com os objetos
+
+                        # Procura objetos para interagir
                         alvo = interagir(
                             jogador,
                             info["interacoes"],
@@ -168,16 +245,20 @@ while game_ativo:
                         )
 
                         if isinstance(alvo, Coletavel):
+
                             alvo.interagir(jogador)
 
                         elif alvo:
+
                             texto_dialogo = alvo["texto"]
                             dialogo_aberto = True
 
 
     # Desenha a tela inicial
     if cena == "inicio":
+
         janela.blit(tela_inicial, (0, 0))
+
 
     # Desenha os cenários
     elif cena in cenarios:
@@ -186,30 +267,44 @@ while game_ativo:
 
         teclas = pygame.key.get_pressed()
 
-        jogador.move(teclas, info["paredes"])
+        # Movimentação do personagem
+        if not inventario_aberto and not dialogo_aberto:
+
+            jogador.move(
+                teclas,
+                info["paredes"],
+            )
+
         jogador.update()
 
+        # Fundo da cena
         janela.blit(fundos[cena], (0, 0))
+
 
         # Sobreposição dos móveis
         for area, base in info["sobreposicao"]:
 
             if jogador.rect.bottom < base:
+
                 janela.blit(
                     fundos[cena],
                     area.topleft,
                     area,
                 )
 
-        # Coletáveis
+
+        # Desenha os coletáveis
         for item in info["coletaveis"]:
+
             item.desenhar(janela, jogador)
 
+
+        # Desenha o personagem
         jogador.draw(janela)
 
 
     # Inventário
-    if inventario_aberto:
+    if inventario_aberto and cena in cenarios:
 
         painel_x = (
             WIDTH - painel_inventario.get_width()
@@ -238,7 +333,10 @@ while game_ativo:
 
             janela.blit(
                 texto,
-                (painel_x + 24, painel_y + 90 + indice * 38),
+                (
+                    painel_x + 24,
+                    painel_y + 90 + indice * 38,
+                ),
             )
 
 
@@ -249,7 +347,10 @@ while game_ativo:
             midbottom=(WIDTH // 2, HEIGHT - 20)
         )
 
-        janela.blit(caixa_dialogo, caixa_rect)
+        janela.blit(
+            caixa_dialogo,
+            caixa_rect,
+        )
 
         texto = fonte_item.render(
             texto_dialogo,
@@ -259,7 +360,10 @@ while game_ativo:
 
         janela.blit(
             texto,
-            (caixa_rect.x + 38, caixa_rect.y + 72),
+            (
+                caixa_rect.x + 38,
+                caixa_rect.y + 72,
+            ),
         )
 
 
