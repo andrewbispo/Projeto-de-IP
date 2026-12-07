@@ -58,6 +58,7 @@ coletaveis_casa = [
         tamanho=(20, 36),
         rotacao=90,
         area_interacao=retangulo(908, 612, 972, 684),
+        coletavel_no_chao=False,
     ),
 
     Coletavel(

@@ -102,7 +102,10 @@ def interagir(jogador, interacoes, coletaveis):
     alvos.extend(
         (coletavel.area_interacao, coletavel)
         for coletavel in coletaveis
-        if not jogador.possui_item(coletavel.item_id)
+        if (
+            coletavel.coletavel_no_chao
+            and not jogador.possui_item(coletavel.item_id)
+        )
     )
 
     for area_objeto, alvo in alvos:

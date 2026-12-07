@@ -14,6 +14,7 @@ class Coletavel:
         tamanho: Tuple[int, int],
         rotacao: int,
         area_interacao: pygame.Rect,
+        coletavel_no_chao: bool = True,
     ):
         self.item_id = item_id
         self.nome = nome
@@ -23,6 +24,9 @@ class Coletavel:
         self.rotacao = rotacao
         self.area_interacao = area_interacao
         self.sprite: Optional[pygame.Surface] = None
+        self.coletavel_no_chao = coletavel_no_chao
+        
+        
 
     def carregar_sprite(self):
         sprite = pygame.image.load(self.imagem).convert_alpha()
@@ -43,6 +47,8 @@ class Coletavel:
         return True
 
     def desenhar(self, tela: pygame.Surface, jogador: Player):
+        if not self.coletavel_no_chao or jogador.possui_item(self.item_id):
+            return
         if jogador.possui_item(self.item_id):
             return
         if self.sprite is None:
