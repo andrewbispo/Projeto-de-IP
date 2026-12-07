@@ -43,6 +43,20 @@ painel_inventario = pygame.image.load(
     "src/imagens/inventario_layout.png"
 ).convert_alpha()
 
+imagens_cutscene = {}
+
+for info in cenarios.values():
+    for interacao in info.get("interacoes", []):
+        for passo in interacao.get("passos", []):
+            caminho = passo.get("imagem")
+
+            if caminho and caminho not in imagens_cutscene:
+                imagem = pygame.image.load(caminho).convert()
+                imagens_cutscene[caminho] = pygame.transform.scale(
+                    imagem,
+                    (WIDTH, HEIGHT),
+                )
+
 
 # Carrega os sprites dos coletáveis
 for info in cenarios.values():
@@ -70,7 +84,9 @@ inventario_aberto = False
 dialogo_aberto = False
 
 texto_dialogo = ""
-
+dialogos_pendentes = []
+passos_ativos = []
+imagem_cutscene_atual = None
 fonte_item = pygame.font.Font(None, 30)
 
 
@@ -165,8 +181,25 @@ def verificar_saida(jogador, info):
 
     return None, None
 
+def preparar_proximo_passo(passos, jogador):
+    while passos:
+        passo = passos.pop(0)
 
-# Loop principal
+        if passo["tipo"] == "recompensa":
+            jogador.adicionar_item(passo["item"])
+
+        elif passo["tipo"] == "cutscene":
+            texto = passo.get("texto") or ""
+            return passos, texto, True, passo.get("imagem")
+
+        else:
+            return passos, passo["texto"], True, None
+
+    return [], "", False, None
+
+
+
+#Loop principal do jogo
 game_ativo = True
 
 while game_ativo:
@@ -215,16 +248,23 @@ while game_ativo:
                 and not inventario_aberto
             ):
 
-                # Fecha o diálogo se já estiver aberto
-                if dialogo_aberto:
+                if passos_ativos:
+                    passos_ativos, texto_dialogo, dialogo_aberto, imagem_cutscene_atual = (
+                        preparar_proximo_passo(passos_ativos, jogador)
+                    )
 
-                    dialogo_aberto = False
+                elif dialogo_aberto:
+                    if dialogos_pendentes:
+                        texto_dialogo = dialogos_pendentes.pop(0)
+                    else:
+                        dialogo_aberto = False                
+
 
                 else:
 
                     info = cenarios[cena]
 
-                    # Primeiro verifica as saídas
+                    #Primeiro da check nas saídas
                     destino, mensagem = verificar_saida(
                         jogador,
                         info,
@@ -245,7 +285,7 @@ while game_ativo:
 
                     else:
 
-                        # Procura objetos para interagir
+                        #Procura objetos para interagir
                         alvo = interagir(
                             jogador,
                             info["interacoes"],
@@ -257,12 +297,28 @@ while game_ativo:
                             alvo.interagir(jogador)
 
                         elif alvo:
+                            if alvo.get("acao") == "sequencia":
+                                item_id = alvo["item"]
 
-                            texto_dialogo = alvo["texto"]
-                            dialogo_aberto = True
+                                if jogador.possui_item(item_id):
+                                    dialogos_pendentes = list(alvo["texto_repetido"])
+                                    texto_dialogo = dialogos_pendentes.pop(0)
+                                    dialogo_aberto = True
+                                else:
+                                    passos_ativos = list(alvo["passos"])
+                                    passos_ativos, texto_dialogo, dialogo_aberto, imagem_cutscene_atual = (
+                                        preparar_proximo_passo(
+                                            passos_ativos,
+                                            jogador,
+                                        )
+                                    )
+
+                            else:
+                                texto_dialogo = alvo["texto"]
+                                dialogo_aberto = True
 
 
-    # Desenha a tela inicial
+    #Desenha a tela inicial
     if cena == "inicio":
 
         janela.blit(tela_inicial, (0, 0))
@@ -309,6 +365,11 @@ while game_ativo:
 
         # Desenha o personagem
         jogador.draw(janela)
+        if imagem_cutscene_atual is not None:
+            janela.blit(
+                imagens_cutscene[imagem_cutscene_atual],
+                (0, 0),
+            )        
 
 
     # Inventário
@@ -359,7 +420,7 @@ while game_ativo:
                 janela.blit(sprite_inv, rect)
 
     # Caixa de diálogo
-    if dialogo_aberto:
+    if dialogo_aberto and texto_dialogo:
 
         caixa_rect = caixa_dialogo.get_rect(
             midbottom=(WIDTH // 2, HEIGHT - 20)

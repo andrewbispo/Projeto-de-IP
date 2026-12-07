@@ -97,24 +97,32 @@ interacoes = [
         "area": retangulo(1076, 697, 1140, 832),
         "acao": "sequencia",
         "item": "chave_vovo",
-        "cutscene": None,
-        "texto_repetido": "Esta planta parece bem cuidada. Acho que não há mais nada de interessante aqui.",
+        "texto_repetido": [
+            "Esta planta parece bem cuidada.",
+            "Não há mais nada de interessante aqui.",
+        ],
         "passos": [
             {
                 "tipo": "dialogo",
-                "texto": "Esta planta parece bem cuidada.",
+                "texto": "Esta planta parece bem cuidada."
             },
             {
                 "tipo": "cutscene",
-                "texto": "Primeira fala do personagem.",
+                "imagem": "src/imagens/cutscenes/chave_cutscene_01.jpeg",
+                "texto": None,
             },
             {
                 "tipo": "cutscene",
-                "texto": "Segunda fala, se houver.",
-            },
+                "imagem": "src/imagens/cutscenes/chave_cutscene_01.jpeg",
+                "texto": "Parece haver algo brilhando ali.",
+            },            
             {
                 "tipo": "recompensa",
-                "texto": "1x Chave do quarto da vovó adicionada ao inventário.",
+                "item": "chave_vovo",
+            },
+            {
+                "tipo": "dialogo",
+                "texto": "Você obteve uma chave.",
             },
         ],
     },
