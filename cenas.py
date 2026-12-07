@@ -264,7 +264,7 @@ cenarios = {
     },
 
     "rua": {
-        "imagem": "src/imagens/rua_casa.jpg",
+        "imagem": "src/imagens/rua_casa.jpeg",
         "spawn": (400, 780),
         "paredes": paredes_rua,
         "sobreposicao": [],

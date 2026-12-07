@@ -1,0 +1,58 @@
+diff a/cenas.py b/cenas.py	(rejected hunks)
+@@ -95,36 +94,8 @@ interacoes = [
+     {
+         "id": "vaso_direito",
+         "area": retangulo(1076, 697, 1140, 832),
+-        "acao": "sequencia",
+-        "item": "chave_vovo",
+-        "texto_repetido": [
+-            "Esta planta parece bem cuidada.",
+-            "N??o h?? mais nada de interessante aqui.",
+-        ],
+-        "passos": [
+-            {
+-                "tipo": "dialogo",
+-                "texto": "Esta planta parece bem cuidada."
+-            },
+-            {
+-                "tipo": "cutscene",
+-                "imagem": "src/imagens/cutscenes/chave_cutscene_01.jpeg",
+-                "texto": None,
+-            },
+-            {
+-                "tipo": "cutscene",
+-                "imagem": "src/imagens/cutscenes/chave_cutscene_01.jpeg",
+-                "texto": "Parece haver algo brilhando ali.",
+-            },            
+-            {
+-                "tipo": "recompensa",
+-                "item": "chave_vovo",
+-            },
+-            {
+-                "tipo": "dialogo",
+-                "texto": "Voc?? obteve uma chave.",
+-            },
+-        ],
++        "acao": "dialogo",
++        "texto": "Essa planta parece muito bem cuidada.",
+     },
+ ]
+ 
+@@ -190,11 +161,16 @@ paredes_rua = [
+     retangulo(940, 245, 965, 420),
+     retangulo(1150, 260, 1175, 470),
+ 
++    # Caixa de lixo na cal??ada
++    retangulo(112, 738, 155, 800),
++
+     # Cerca superior do quintal
+     retangulo(635, 485, 1145, 515),
+ 
+-    # Cerca inferior do quintal
++    # Cerca inferior: lado esquerdo
+     retangulo(628, 740, 805, 770),
++
++    # Cerca inferior: lado direito
+     retangulo(900, 740, 1145, 770),
+ 
+     # ??rvores
