@@ -58,7 +58,6 @@ coletaveis_casa = [
         tamanho=(20, 36),
         rotacao=90,
         area_interacao=retangulo(908, 612, 972, 684),
-        coletavel_no_chao=False,
     ),
 
     Coletavel(
@@ -95,36 +94,8 @@ interacoes = [
     {
         "id": "vaso_direito",
         "area": retangulo(1076, 697, 1140, 832),
-        "acao": "sequencia",
-        "item": "chave_vovo",
-        "texto_repetido": [
-            "Esta planta parece bem cuidada.",
-            "Não há mais nada de interessante aqui.",
-        ],
-        "passos": [
-            {
-                "tipo": "dialogo",
-                "texto": "Esta planta parece bem cuidada."
-            },
-            {
-                "tipo": "cutscene",
-                "imagem": "src/imagens/cutscenes/chave_cutscene_01.jpeg",
-                "texto": None,
-            },
-            {
-                "tipo": "cutscene",
-                "imagem": "src/imagens/cutscenes/chave_cutscene_01.jpeg",
-                "texto": "Parece haver algo brilhando ali.",
-            },            
-            {
-                "tipo": "recompensa",
-                "item": "chave_vovo",
-            },
-            {
-                "tipo": "dialogo",
-                "texto": "Você obteve uma chave.",
-            },
-        ],
+        "acao": "dialogo",
+        "texto": "Essa planta parece muito bem cuidada.",
     },
 ]
 
@@ -190,11 +161,16 @@ paredes_rua = [
     retangulo(940, 245, 965, 420),
     retangulo(1150, 260, 1175, 470),
 
+    # Caixa de lixo na calçada
+    retangulo(112, 738, 155, 800),
+
     # Cerca superior do quintal
     retangulo(635, 485, 1145, 515),
 
-    # Cerca inferior do quintal
+    # Cerca inferior: lado esquerdo
     retangulo(628, 740, 805, 770),
+
+    # Cerca inferior: lado direito
     retangulo(900, 740, 1145, 770),
 
     # Árvores
@@ -204,14 +180,30 @@ paredes_rua = [
     # Palmeira
     retangulo(1060, 620, 1110, 690),
 
-    # Mesa e bancos
-    retangulo(730, 565, 870, 665),
-
     # Plantas e vasos
     retangulo(780, 520, 820, 570),
     retangulo(800, 690, 840, 735),
     retangulo(850, 690, 885, 735),
     retangulo(1080, 480, 1120, 530),
+
+    # ==================================
+    # PARADA DE ÔNIBUS
+    # ==================================
+
+    # Parte de cima e estrutura da parada
+    retangulo(735, 565, 1015, 625),
+
+    # Painel e banco da parada
+    retangulo(750, 625, 1000, 725),
+
+    # Apoio esquerdo
+    retangulo(742, 700, 755, 785),
+
+    # Apoio direito
+    retangulo(995, 700, 1008, 785),
+
+    # Banco da parada
+    retangulo(760, 700, 990, 740),
 ]
 
 
@@ -264,7 +256,8 @@ cenarios = {
     },
 
     "rua": {
-        "imagem": "src/imagens/rua_casa.jpg",
+        # Atenção: o arquivo está com extensão .jpeg
+        "imagem": "src/imagens/rua_casa.jpeg",
         "spawn": (400, 780),
         "paredes": paredes_rua,
         "sobreposicao": [],
@@ -272,6 +265,7 @@ cenarios = {
         "interacoes": [],
 
         "saidas": [
+            # Passagem para voltar à casa
             {
                 "area": retangulo(240, 760, 360, 840),
                 "destino": "casa",

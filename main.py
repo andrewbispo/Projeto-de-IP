@@ -16,7 +16,7 @@ pygame.display.set_caption("Pelas Ruas Que Andei")
 relogio = pygame.time.Clock()
 
 
-# Carrega as imagens
+# Carrega a tela inicial
 tela_inicial = pygame.image.load(
     "src/imagens/Tela_inicial.jpg"
 ).convert()
@@ -25,16 +25,22 @@ tela_inicial = pygame.transform.scale(
     tela_inicial, (WIDTH, HEIGHT)
 )
 
+
+# Carrega os fundos dos cenários
 fundos = {}
 
 for nome, info in cenarios.items():
-    imagem = pygame.image.load(info["imagem"]).convert()
+
+    imagem = pygame.image.load(
+        info["imagem"]
+    ).convert()
 
     fundos[nome] = pygame.transform.scale(
         imagem, (WIDTH, HEIGHT)
     )
 
 
+# Carrega elementos da interface
 caixa_dialogo = pygame.image.load(
     "src/imagens/caixa_dialogo.png"
 ).convert_alpha()
@@ -43,54 +49,39 @@ painel_inventario = pygame.image.load(
     "src/imagens/inventario_layout.png"
 ).convert_alpha()
 
-imagens_cutscene = {}
-
-for info in cenarios.values():
-    for interacao in info.get("interacoes", []):
-        for passo in interacao.get("passos", []):
-            caminho = passo.get("imagem")
-
-            if caminho and caminho not in imagens_cutscene:
-                imagem = pygame.image.load(caminho).convert()
-                imagens_cutscene[caminho] = pygame.transform.scale(
-                    imagem,
-                    (WIDTH, HEIGHT),
-                )
-
 
 # Carrega os sprites dos coletáveis
 for info in cenarios.values():
+
     for item in info["coletaveis"]:
         item.carregar_sprite()
 
-sprites_inventario = {}
 
-for info in cenarios.values():
-    for item in info["coletaveis"]:
-        sprites_inventario[item.item_id] = item.sprite
-
-# Personagem
+# Cria o personagem
 jogador = Player(850, 640)
 
 
+# Posiciona o personagem ao trocar de cenário
 def posicionar_jogador(jogador, nome_cena):
+
     spawn_x, spawn_y = cenarios[nome_cena]["spawn"]
+
     jogador.rect.topleft = (spawn_x, spawn_y)
 
 
 # Variáveis do jogo
 cena = "inicio"
+
 inventario_aberto = False
 dialogo_aberto = False
 
 texto_dialogo = ""
-dialogos_pendentes = []
-passos_ativos = []
-imagem_cutscene_atual = None
+
 fonte_item = pygame.font.Font(None, 30)
+fonte_creditos = pygame.font.Font(None, 42)
 
 
-# Nomes dos itens para mostrar no inventário
+# Nomes dos itens do inventário
 nomes_itens = {
     item.item_id: item.nome
     for info in cenarios.values()
@@ -118,10 +109,7 @@ def interagir(jogador, interacoes, coletaveis):
     alvos.extend(
         (coletavel.area_interacao, coletavel)
         for coletavel in coletaveis
-        if (
-            coletavel.coletavel_no_chao
-            and not jogador.possui_item(coletavel.item_id)
-        )
+        if not jogador.possui_item(coletavel.item_id)
     )
 
     for area_objeto, alvo in alvos:
@@ -136,80 +124,72 @@ def interagir(jogador, interacoes, coletaveis):
                 jogador.rect.centery - area_objeto.centery
             )
 
-            distancia = diferenca_x ** 2 + diferenca_y ** 2
+            distancia = (
+                diferenca_x ** 2 + diferenca_y ** 2
+            )
 
-            if distancia_min is None or distancia < distancia_min:
+            if (
+                distancia_min is None
+                or distancia < distancia_min
+            ):
+
                 distancia_min = distancia
                 mais_proximo = alvo
 
     return mais_proximo
 
 
-# Verifica se o jogador pode mudar de cenário
-def verificar_saida(jogador, info):
+# Verifica se o personagem está em alguma saída
+def verificar_saida(info):
 
     for saida in info.get("saidas", []):
 
         if jogador.rect.colliderect(saida["area"]):
 
+            destino = saida["destino"]
+
             requisitos = saida.get("requisitos", [])
 
-            faltando = [
+            # Verifica se ainda faltam itens
+            itens_faltando = [
                 item
                 for item in requisitos
                 if not jogador.possui_item(item)
             ]
 
-            if faltando:
+            if itens_faltando:
 
                 nomes_faltando = [
                     nomes_itens.get(item, item)
-                    for item in faltando
+                    for item in itens_faltando
                 ]
 
-                texto = (
-                    "Você ainda precisa pegar: "
+                mensagem = (
+                    "Ainda preciso encontrar: "
                     + ", ".join(nomes_faltando)
+                    + "."
                 )
 
-                return None, texto
+                return None, mensagem
 
-            destino = saida["destino"]
-
-            if destino in cenarios:
-                return destino, None
+            return destino, None
 
     return None, None
 
-def preparar_proximo_passo(passos, jogador):
-    while passos:
-        passo = passos.pop(0)
 
-        if passo["tipo"] == "recompensa":
-            jogador.adicionar_item(passo["item"])
-
-        elif passo["tipo"] == "cutscene":
-            texto = passo.get("texto") or ""
-            return passos, texto, True, passo.get("imagem")
-
-        else:
-            return passos, passo["texto"], True, None
-
-    return [], "", False, None
-
-
-
-#Loop principal do jogo
+# Loop principal
 game_ativo = True
 
 while game_ativo:
 
+    # Eventos
     for evento in pygame.event.get():
 
         if evento.type == pygame.QUIT:
             game_ativo = False
 
-        # Cliques na tela inicial
+
+        # Eventos do mouse
         if evento.type == pygame.MOUSEBUTTONDOWN:
 
             if cena == "inicio":
@@ -228,64 +208,65 @@ while game_ativo:
                     cena = "creditos"
 
 
-        # Eventos de teclado
+        # Eventos do teclado
         if evento.type == pygame.KEYDOWN:
 
-            # Abre ou fecha o inventário
+            # Voltar dos créditos
             if (
-                evento.key == pygame.K_TAB
-                and cena in cenarios
-                and not dialogo_aberto
+                cena == "creditos"
+                and evento.key == pygame.K_ESCAPE
             ):
 
-                inventario_aberto = not inventario_aberto
+                cena = "inicio"
 
 
-            # Interações com a tecla E
+            # Abrir ou fechar o inventário
+            elif (
+                evento.key == pygame.K_TAB
+                and cena in cenarios
+            ):
+
+                if not dialogo_aberto:
+                    inventario_aberto = not inventario_aberto
+
+
+            # Interagir com a tecla E
             elif (
                 evento.key == pygame.K_e
                 and cena in cenarios
                 and not inventario_aberto
             ):
 
-                if passos_ativos:
-                    passos_ativos, texto_dialogo, dialogo_aberto, imagem_cutscene_atual = (
-                        preparar_proximo_passo(passos_ativos, jogador)
-                    )
+                # Fecha o diálogo aberto
+                if dialogo_aberto:
 
-                elif dialogo_aberto:
-                    if dialogos_pendentes:
-                        texto_dialogo = dialogos_pendentes.pop(0)
-                    else:
-                        dialogo_aberto = False                
-
+                    dialogo_aberto = False
 
                 else:
 
                     info = cenarios[cena]
 
-                    #Primeiro da check nas saídas
-                    destino, mensagem = verificar_saida(
-                        jogador,
-                        info,
-                    )
+                    # Primeiro verifica as saídas
+                    destino, mensagem = verificar_saida(info)
 
-                    if destino:
-
-                        cena = destino
-                        posicionar_jogador(jogador, destino)
-
-                        dialogo_aberto = False
-                        inventario_aberto = False
-
-                    elif mensagem:
+                    if mensagem:
 
                         texto_dialogo = mensagem
                         dialogo_aberto = True
 
+                    elif destino:
+
+                        # Troca de cenário
+                        cena = destino
+
+                        posicionar_jogador(
+                            jogador,
+                            destino
+                        )
+
                     else:
 
-                        #Procura objetos para interagir
+                        # Procura objetos para interagir
                         alvo = interagir(
                             jogador,
                             info["interacoes"],
@@ -297,28 +278,12 @@ while game_ativo:
                             alvo.interagir(jogador)
 
                         elif alvo:
-                            if alvo.get("acao") == "sequencia":
-                                item_id = alvo["item"]
 
-                                if jogador.possui_item(item_id):
-                                    dialogos_pendentes = list(alvo["texto_repetido"])
-                                    texto_dialogo = dialogos_pendentes.pop(0)
-                                    dialogo_aberto = True
-                                else:
-                                    passos_ativos = list(alvo["passos"])
-                                    passos_ativos, texto_dialogo, dialogo_aberto, imagem_cutscene_atual = (
-                                        preparar_proximo_passo(
-                                            passos_ativos,
-                                            jogador,
-                                        )
-                                    )
-
-                            else:
-                                texto_dialogo = alvo["texto"]
-                                dialogo_aberto = True
+                            texto_dialogo = alvo["texto"]
+                            dialogo_aberto = True
 
 
-    #Desenha a tela inicial
+    # Desenha a tela inicial
     if cena == "inicio":
 
         janela.blit(tela_inicial, (0, 0))
@@ -331,18 +296,22 @@ while game_ativo:
 
         teclas = pygame.key.get_pressed()
 
-        # Movimentação do personagem
+        # Movimento do personagem
         if not inventario_aberto and not dialogo_aberto:
 
             jogador.move(
                 teclas,
-                info["paredes"],
+                info["paredes"]
             )
 
-        jogador.update()
+            jogador.update()
 
-        # Fundo da cena
-        janela.blit(fundos[cena], (0, 0))
+
+        # Desenha o fundo
+        janela.blit(
+            fundos[cena],
+            (0, 0)
+        )
 
 
         # Sobreposição dos móveis
@@ -360,20 +329,50 @@ while game_ativo:
         # Desenha os coletáveis
         for item in info["coletaveis"]:
 
-            item.desenhar(janela, jogador)
+            item.desenhar(
+                janela,
+                jogador
+            )
 
 
         # Desenha o personagem
         jogador.draw(janela)
-        if imagem_cutscene_atual is not None:
-            janela.blit(
-                imagens_cutscene[imagem_cutscene_atual],
-                (0, 0),
-            )        
+
+
+    # Tela de créditos
+    elif cena == "creditos":
+
+        janela.fill((25, 25, 25))
+
+        titulo = fonte_creditos.render(
+            "Créditos",
+            True,
+            (255, 255, 255),
+        )
+
+        instrucao = fonte_item.render(
+            "Pressione ESC para voltar",
+            True,
+            (255, 255, 255),
+        )
+
+        janela.blit(
+            titulo,
+            titulo.get_rect(
+                center=(WIDTH // 2, HEIGHT // 2 - 40)
+            ),
+        )
+
+        janela.blit(
+            instrucao,
+            instrucao.get_rect(
+                center=(WIDTH // 2, HEIGHT // 2 + 30)
+            ),
+        )
 
 
     # Inventário
-    if inventario_aberto and cena in cenarios:
+    if inventario_aberto:
 
         painel_x = (
             WIDTH - painel_inventario.get_width()
@@ -385,42 +384,35 @@ while game_ativo:
 
         janela.blit(
             painel_inventario,
-            (painel_x, painel_y),
+            (painel_x, painel_y)
         )
 
-        slots = [
-            (120, 90), (300, 90), (480, 90),
-            (120, 250), (300, 250), (480, 250),
-            (120, 420), (300, 420), (480, 420),
-        ]
+        for indice, item_id in enumerate(
+            sorted(jogador.inventario)
+        ):
 
-        for indice, item_id in enumerate(sorted(jogador.inventario)):
+            nome = nomes_itens.get(
+                item_id,
+                item_id
+            )
 
-            if indice >= len(slots):
-                break
+            texto = fonte_item.render(
+                nome,
+                True,
+                (255, 255, 255),
+            )
 
-            sprite = sprites_inventario.get(item_id)
+            janela.blit(
+                texto,
+                (
+                    painel_x + 24,
+                    painel_y + 90 + indice * 38
+                ),
+            )
 
-            if sprite:
-
-                sprite_inv = pygame.transform.scale(
-                    sprite,
-                    (64, 64)
-                )
-
-                x, y = slots[indice]
-
-                rect = sprite_inv.get_rect(
-                    center=(
-                        painel_x + x,
-                        painel_y + y
-                    )
-                )
-
-                janela.blit(sprite_inv, rect)
 
     # Caixa de diálogo
-    if dialogo_aberto and texto_dialogo:
+    if dialogo_aberto:
 
         caixa_rect = caixa_dialogo.get_rect(
             midbottom=(WIDTH // 2, HEIGHT - 20)
@@ -428,7 +420,7 @@ while game_ativo:
 
         janela.blit(
             caixa_dialogo,
-            caixa_rect,
+            caixa_rect
         )
 
         texto = fonte_item.render(
@@ -441,12 +433,12 @@ while game_ativo:
             texto,
             (
                 caixa_rect.x + 38,
-                caixa_rect.y + 72,
+                caixa_rect.y + 72
             ),
         )
 
 
-    pygame.display.flip() 
+    pygame.display.flip()
     relogio.tick(60)
 
 
