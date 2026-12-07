@@ -190,6 +190,9 @@ paredes_rua = [
     retangulo(940, 245, 965, 420),
     retangulo(1150, 260, 1175, 470),
 
+    # Caixa de lixo na calçada
+    retangulo(112, 738, 155, 800),
+
     # Cerca superior do quintal
     retangulo(635, 485, 1145, 515),
 
@@ -204,8 +207,24 @@ paredes_rua = [
     # Palmeira
     retangulo(1060, 620, 1110, 690),
 
-    # Mesa e bancos
-    retangulo(730, 565, 870, 665),
+    # ==================================
+    # PARADA DE ÔNIBUS
+    # ==================================
+
+    # Parte de cima e estrutura da parada
+    retangulo(735, 565, 1015, 625),
+
+    # Painel e banco da parada
+    retangulo(750, 625, 1000, 725),
+
+    # Apoio esquerdo
+    retangulo(742, 700, 755, 785),
+
+    # Apoio direito
+    retangulo(995, 700, 1008, 785),
+
+    # Banco da parada
+    retangulo(760, 700, 990, 740),
 
     # Plantas e vasos
     retangulo(780, 520, 820, 570),
@@ -247,7 +266,7 @@ cenarios = {
     },
 
     "quarto_avo": {
-        "imagem": "src/imagens/quarto_avo.jpeg",
+        "imagem": "src/imagens/quarto_avo.png",
         "spawn": (490, 700),
         "paredes": paredes_quarto_avo,
         "sobreposicao": [],
@@ -264,7 +283,7 @@ cenarios = {
     },
 
     "rua": {
-        "imagem": "src/imagens/rua_casa.jpg",
+        "imagem": "src/imagens/rua_casa.jpeg",
         "spawn": (400, 780),
         "paredes": paredes_rua,
         "sobreposicao": [],
