@@ -1,6 +1,7 @@
 
 import pygame
 from classes.coletavel import Coletavel
+from settings import HEIGHT, WIDTH
 
 
 def retangulo(x1, y1, x2, y2):
@@ -266,6 +267,27 @@ paredes_rua = [
     retangulo(1080, 480, 1120, 530),
 ]
 
+interacoes_rua = [
+    {
+        "id": "parada_onibus",
+        "area": retangulo(805, 690, 905, 800),
+        "acao": "mapa",
+    },
+]
+
+paredes_limites_destinos = [
+    retangulo(0, 0, WIDTH, 16),
+    retangulo(0, 0, 16, HEIGHT),
+    retangulo(WIDTH - 16, 0, WIDTH, HEIGHT),
+    retangulo(0, HEIGHT - 16, WIDTH, HEIGHT),
+]
+
+paredes_limites_jardim = [
+    *paredes_limites_destinos,
+    retangulo(0, 0, WIDTH, 68),
+    retangulo(0, HEIGHT - 130, WIDTH, HEIGHT),
+]
+
 
 # Cenários do jogo
 cenarios = {
@@ -324,7 +346,7 @@ cenarios = {
         "paredes": paredes_rua,
         "sobreposicao": [],
         "coletaveis": [],
-        "interacoes": [],
+        "interacoes": interacoes_rua,
 
         "saidas": [
             {
@@ -334,5 +356,35 @@ cenarios = {
                 "spawn": (460, 850),
             },
         ],
+    },
+
+    "mercado_sao_jose": {
+        "imagem": "src/imagens/Mercado São José Dentro.png",
+        "spawn": (600, 700),
+        "paredes": paredes_limites_destinos,
+        "sobreposicao": [],
+        "coletaveis": [],
+        "interacoes": [],
+        "saidas": [],
+    },
+
+    "cruz_patrao": {
+        "imagem": "src/imagens/Praça Costeira com Monumento e Barcos.png",
+        "spawn": (600, 760),
+        "paredes": paredes_limites_destinos,
+        "sobreposicao": [],
+        "coletaveis": [],
+        "interacoes": [],
+        "saidas": [],
+    },
+
+    "jardim_botanico": {
+        "imagem": "src/imagens/Jardim Botânico Dia.jpeg",
+        "spawn": (900, 690),
+        "paredes": paredes_limites_jardim,
+        "sobreposicao": [],
+        "coletaveis": [],
+        "interacoes": [],
+        "saidas": [],
     },
 }

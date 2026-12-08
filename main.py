@@ -43,6 +43,25 @@ painel_inventario = pygame.image.load(
     "src/imagens/inventario_layout.png"
 ).convert_alpha()
 
+imagem_mapa = pygame.image.load(
+    "src/imagens/Mapa de Recife em Pixel Art.png"
+).convert()
+
+escala_mapa = min(
+    WIDTH / imagem_mapa.get_width(),
+    HEIGHT / imagem_mapa.get_height(),
+)
+tamanho_mapa = (
+    round(imagem_mapa.get_width() * escala_mapa),
+    round(imagem_mapa.get_height() * escala_mapa),
+)
+mapa_ui = pygame.transform.scale(imagem_mapa, tamanho_mapa)
+mapa_rect = mapa_ui.get_rect(center=(WIDTH // 2, HEIGHT // 2))
+fonte_comandos_mapa = pygame.font.Font(
+    "src/fontes/PixelifySans.ttf",
+    16,
+)
+
 imagens_cutscene = {}
 
 for info in cenarios.values():
@@ -92,6 +111,7 @@ def posicionar_jogador(jogador, nome_cena, spawn=None):
 cena = "inicio"
 inventario_aberto = False
 dialogo_aberto = False
+mapa_aberto = False
 saida_bloqueada = None
 
 texto_dialogo = ""
@@ -125,6 +145,86 @@ SLOTS_INVENTARIO = [
     (120, 250), (300, 250), (480, 250),
     (120, 420), (300, 420), (480, 420),
 ]
+
+DESTINOS_MAPA = [
+    {
+        "cena": "casa",
+        "tecla": pygame.K_0,
+        "area": pygame.Rect(62, 1022, 286, 108),
+    },
+    {
+        "cena": "mercado_sao_jose",
+        "tecla": pygame.K_1,
+        "area": pygame.Rect(356, 1022, 288, 108),
+    },
+    {
+        "cena": "cruz_patrao",
+        "tecla": pygame.K_2,
+        "area": pygame.Rect(650, 1022, 298, 108),
+    },
+    {
+        "cena": "jardim_botanico",
+        "tecla": pygame.K_3,
+        "area": pygame.Rect(956, 1022, 280, 108),
+    },
+]
+
+CENAS_COM_MAPA_ATALHO = {
+    "rua",
+    "mercado_sao_jose",
+    "cruz_patrao",
+    "jardim_botanico",
+}
+
+
+def trocar_cena(nome_cena, spawn=None):
+    global cena
+    global saida_bloqueada
+    global inventario_aberto
+    global dialogo_aberto
+    global mapa_aberto
+    global texto_dialogo
+    global dialogos_pendentes
+    global passos_ativos
+    global imagem_cutscene_atual
+
+    if nome_cena not in cenarios:
+        raise KeyError(f"Cenário desconhecido: {nome_cena}")
+
+    cena = nome_cena
+    posicionar_jogador(jogador, nome_cena, spawn)
+    saida_bloqueada = None
+    inventario_aberto = False
+    dialogo_aberto = False
+    mapa_aberto = False
+    texto_dialogo = ""
+    dialogos_pendentes = []
+    passos_ativos = []
+    imagem_cutscene_atual = None
+
+    for saida in cenarios[nome_cena].get("saidas", []):
+        if jogador.rect.colliderect(saida["area"]):
+            saida_bloqueada = saida
+            break
+
+
+def destino_mapa_no_ponto(posicao):
+    if not mapa_rect.collidepoint(posicao):
+        return None
+
+    coordenada_mapa = (
+        int((posicao[0] - mapa_rect.left) / escala_mapa),
+        int((posicao[1] - mapa_rect.top) / escala_mapa),
+    )
+
+    return next(
+        (
+            destino
+            for destino in DESTINOS_MAPA
+            if destino["area"].collidepoint(coordenada_mapa)
+        ),
+        None,
+    )
 
 
 # Procura o objeto mais próximo para interagir
@@ -274,8 +374,7 @@ while game_ativo:
 
                 if botao_jogar.collidepoint(evento.pos):
 
-                    cena = "casa"
-                    posicionar_jogador(jogador, cena)
+                    trocar_cena("casa")
 
                 elif botao_sair.collidepoint(evento.pos):
 
@@ -284,6 +383,11 @@ while game_ativo:
                 elif botao_creditos.collidepoint(evento.pos):
 
                     cena = "creditos"
+
+            elif mapa_aberto and evento.button == 1:
+                destino = destino_mapa_no_ponto(evento.pos)
+                if destino:
+                    trocar_cena(destino["cena"])
 
             elif inventario_aberto and cena in cenarios and evento.button == 1:
                 painel_x = (WIDTH - painel_inventario.get_width()) // 2
@@ -316,8 +420,31 @@ while game_ativo:
         # Eventos de teclado
         if evento.type == pygame.KEYDOWN:
 
+            if mapa_aberto:
+                if evento.key == pygame.K_ESCAPE:
+                    mapa_aberto = False
+                else:
+                    destino = next(
+                        (
+                            destino
+                            for destino in DESTINOS_MAPA
+                            if evento.key == destino["tecla"]
+                        ),
+                        None,
+                    )
+                    if destino:
+                        trocar_cena(destino["cena"])
+
+            elif (
+                evento.key == pygame.K_m
+                and cena in CENAS_COM_MAPA_ATALHO
+                and not inventario_aberto
+                and not dialogo_aberto
+            ):
+                mapa_aberto = True
+
             # Abre ou fecha o inventário
-            if (
+            elif (
                 evento.key == pygame.K_TAB
                 and cena in cenarios
                 and not dialogo_aberto
@@ -357,18 +484,7 @@ while game_ativo:
                     )
 
                     if destino:
-
-                        cena = destino
-                        posicionar_jogador(jogador, destino, spawn)
-                        saida_bloqueada = None
-
-                        for saida in cenarios[destino].get("saidas", []):
-                            if jogador.rect.colliderect(saida["area"]):
-                                saida_bloqueada = saida
-                                break
-
-                        dialogo_aberto = False
-                        inventario_aberto = False
+                        trocar_cena(destino, spawn)
 
                     elif mensagem:
 
@@ -397,7 +513,10 @@ while game_ativo:
                                 alvo.interagir(jogador)
 
                         elif alvo:
-                            if alvo.get("acao") == "sequencia":
+                            if alvo.get("acao") == "mapa":
+                                mapa_aberto = True
+
+                            elif alvo.get("acao") == "sequencia":
                                 item_id = alvo["item"]
 
                                 if jogador.possui_item(item_id):
@@ -432,7 +551,7 @@ while game_ativo:
         teclas = pygame.key.get_pressed()
 
         # Movimentação do personagem
-        if not inventario_aberto and not dialogo_aberto:
+        if not inventario_aberto and not dialogo_aberto and not mapa_aberto:
 
             jogador.move(
                 teclas,
@@ -560,6 +679,24 @@ while game_ativo:
                 ),
             )
 
+    if mapa_aberto:
+        janela.fill((18, 14, 30))
+        janela.blit(mapa_ui, mapa_rect)
+        dica_mapa = fonte_comandos_mapa.render(
+            "0-3: escolher  |  Clique: viajar  |  Esc: fechar",
+            True,
+            (255, 255, 255),
+        )
+        dica_rect = dica_mapa.get_rect(
+            center=(WIDTH // 2, mapa_rect.bottom - 34)
+        )
+        sombra_dica = fonte_comandos_mapa.render(
+            "0-3: escolher  |  Clique: viajar  |  Esc: fechar",
+            True,
+            (45, 28, 38),
+        )
+        janela.blit(sombra_dica, dica_rect.move(1, 1))
+        janela.blit(dica_mapa, dica_rect)
 
     pygame.display.flip() 
     relogio.tick(60)
