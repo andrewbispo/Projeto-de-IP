@@ -164,6 +164,32 @@ paredes_quarto_avo = [
     retangulo(417, 790, 565, 896),
 ]
 
+coletaveis_quarto_avo = [
+    Coletavel(
+        item_id="bilhete_avo",
+        nome="Bilhete da vovó",
+        imagem=None,
+        posicao=(870, 410),
+        tamanho=(24, 18),
+        rotacao=0,
+        area_interacao=retangulo(800, 450, 945, 535),
+        passos=[
+            {
+                "tipo": "recompensa",
+                "item": "bilhete_avo",
+            },
+            {
+                "tipo": "dialogo",
+                "texto": "Encontrei um bilhete sobre a cadeira.",
+            },
+            {
+                "tipo": "dialogo",
+                "texto": "Vou guardá-lo para ler com calma.",
+            },
+        ],
+    ),
+]
+
 
 # Colisões da rua
 paredes_rua = [
@@ -240,7 +266,8 @@ cenarios = {
             {
                 "area": retangulo(680, 430, 790, 520),
                 "destino": "quarto_avo",
-                "requisitos": [],
+                "requisitos": ["chave_vovo"],
+                "mensagem_requisitos": "Preciso da chave da vovó para entrar no quarto.",
             },
         ],
     },
@@ -250,7 +277,7 @@ cenarios = {
         "spawn": (460, 750),
         "paredes": paredes_quarto_avo,
         "sobreposicao": [],
-        "coletaveis": [],
+        "coletaveis": coletaveis_quarto_avo,
         "interacoes": [],
 
         "saidas": [

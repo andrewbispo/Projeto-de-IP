@@ -46,16 +46,23 @@ painel_inventario = pygame.image.load(
 imagens_cutscene = {}
 
 for info in cenarios.values():
-    for interacao in info.get("interacoes", []):
-        for passo in interacao.get("passos", []):
-            caminho = passo.get("imagem")
+    passos_cutscene = []
 
-            if caminho and caminho not in imagens_cutscene:
-                imagem = pygame.image.load(caminho).convert()
-                imagens_cutscene[caminho] = pygame.transform.scale(
-                    imagem,
-                    (WIDTH, HEIGHT),
-                )
+    for interacao in info.get("interacoes", []):
+        passos_cutscene.extend(interacao.get("passos", []))
+
+    for item in info["coletaveis"]:
+        passos_cutscene.extend(item.passos)
+
+    for passo in passos_cutscene:
+        caminho = passo.get("imagem")
+
+        if caminho and caminho not in imagens_cutscene:
+            imagem = pygame.image.load(caminho).convert()
+            imagens_cutscene[caminho] = pygame.transform.scale(
+                imagem,
+                (WIDTH, HEIGHT),
+            )
 
 
 # Carrega os sprites dos coletáveis
@@ -168,16 +175,18 @@ def verificar_saida(jogador, info, saida_bloqueada):
             ]
 
             if faltando:
+                texto = saida.get("mensagem_requisitos")
 
-                nomes_faltando = [
-                    nomes_itens.get(item, item)
-                    for item in faltando
-                ]
+                if not texto:
+                    nomes_faltando = [
+                        nomes_itens.get(item, item)
+                        for item in faltando
+                    ]
 
-                texto = (
-                    "Você ainda precisa pegar: "
-                    + ", ".join(nomes_faltando)
-                )
+                    texto = (
+                        "Você ainda precisa pegar: "
+                        + ", ".join(nomes_faltando)
+                    )
 
                 return None, texto, None
 
@@ -307,8 +316,16 @@ while game_ativo:
                         )
 
                         if isinstance(alvo, Coletavel):
-
-                            alvo.interagir(jogador)
+                            if alvo.passos and not jogador.possui_item(alvo.item_id):
+                                passos_ativos = list(alvo.passos)
+                                passos_ativos, texto_dialogo, dialogo_aberto, imagem_cutscene_atual = (
+                                    preparar_proximo_passo(
+                                        passos_ativos,
+                                        jogador,
+                                    )
+                                )
+                            else:
+                                alvo.interagir(jogador)
 
                         elif alvo:
                             if alvo.get("acao") == "sequencia":
