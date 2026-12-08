@@ -134,41 +134,34 @@ interacoes = [
 
 # Colisões do quarto da avó
 paredes_quarto_avo = [
-    # Limites das paredes
-    retangulo(40, 110, 1160, 135),
-    retangulo(40, 120, 60, 840),
-    retangulo(1140, 120, 1160, 840),
+    # Moldura superior e laterais do cômodo
+    retangulo(154, 145, 1045, 170),
+    retangulo(154, 170, 180, 716),
+    retangulo(1022, 170, 1045, 716),
 
-    # Parede inferior, deixando a porta livre
-    retangulo(40, 840, 438, 865),
-    retangulo(543, 840, 1160, 865),
-    # Limite inferior da tela, mantendo a passagem sobre o tapete acessível
-    retangulo(0, 896, 1200, 897),
+    # Móveis encostados na parede do fundo
+    retangulo(183, 320, 355, 595),  # Cama
+    retangulo(360, 350, 448, 452),  # Criado-mudo
+    retangulo(450, 225, 600, 452),  # Guarda-roupa
+    retangulo(600, 335, 740, 452),  # Cômoda
+    retangulo(740, 390, 816, 415),  # Parede abaixo da janela
+    retangulo(816, 335, 929, 488),  # Cadeira de balanço
+    retangulo(968, 375, 1022, 439),  # Vaso junto à janela
 
-    # Cama e criado-mudo
-    retangulo(60, 285, 435, 565),
+    # Mesa de costura e móvel inferior direito
+    retangulo(925, 450, 1010, 590),
+    retangulo(960, 590, 1022, 714),
 
-    # Guarda-roupa
-    retangulo(430, 160, 705, 395),
+    # Vasos no canto inferior esquerdo
+    retangulo(195, 650, 250, 714),
+    retangulo(275, 668, 338, 714),
 
-    # Cadeira de balanço
-    retangulo(715, 285, 900, 515),
-
-    # Banquinho
-    retangulo(790, 440, 900, 505),
-
-    # Cômoda
-    retangulo(900, 240, 1140, 445),
-
-    # Mesa de costura
-    retangulo(875, 610, 1075, 840),
-
-    # Cestos
-    retangulo(700, 750, 835, 840),
-
-    # Plantas
-    retangulo(60, 560, 150, 680),
-    retangulo(1090, 650, 1140, 830),
+    # Fundo preto fora do cômodo e paredes laterais do corredor da porta
+    retangulo(0, 716, 417, 896),
+    retangulo(565, 716, 1200, 896),
+    retangulo(417, 716, 438, 790),
+    retangulo(543, 716, 565, 790),
+    retangulo(417, 790, 565, 896),
 ]
 
 
@@ -254,7 +247,7 @@ cenarios = {
 
     "quarto_avo": {
         "imagem": "src/imagens/quarto_avo.jpeg",
-        "spawn": (460, 850),
+        "spawn": (460, 750),
         "paredes": paredes_quarto_avo,
         "sobreposicao": [],
         "coletaveis": [],
@@ -262,7 +255,7 @@ cenarios = {
 
         "saidas": [
             {
-                "area": retangulo(438, 810, 543, 896),
+                "area": retangulo(438, 740, 543, 790),
                 "destino": "casa",
                 "requisitos": [],
                 "spawn": (705, 506),
