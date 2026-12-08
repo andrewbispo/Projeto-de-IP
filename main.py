@@ -98,7 +98,7 @@ texto_dialogo = ""
 dialogos_pendentes = []
 passos_ativos = []
 imagem_cutscene_atual = None
-fonte_item = pygame.font.Font(None, 30)
+fonte_item = pygame.font.Font("src/fontes/PixelifySans.ttf", 26)
 
 
 # Nomes dos itens para mostrar no inventário
@@ -108,11 +108,23 @@ nomes_itens = {
     for item in info["coletaveis"]
 }
 
+itens_por_id = {
+    item.item_id: item
+    for info in cenarios.values()
+    for item in info["coletaveis"]
+}
+
 
 # Botões da tela inicial
 botao_jogar = pygame.Rect(444, 394, 310, 124)
 botao_sair = pygame.Rect(443, 537, 312, 122)
 botao_creditos = pygame.Rect(953, 777, 199, 78)
+
+SLOTS_INVENTARIO = [
+    (120, 90), (300, 90), (480, 90),
+    (120, 250), (300, 250), (480, 250),
+    (120, 420), (300, 420), (480, 420),
+]
 
 
 # Procura o objeto mais próximo para interagir
@@ -214,6 +226,36 @@ def preparar_proximo_passo(passos, jogador):
     return [], "", False, None
 
 
+def paginar_dialogo(texto):
+    largura_maxima = caixa_dialogo.get_width() - 76
+    altura_texto = caixa_dialogo.get_height() - 65
+    espacamento_linhas = fonte_item.get_linesize()
+    max_linhas = max(1, altura_texto // espacamento_linhas)
+    linhas = []
+
+    for paragrafo in texto.splitlines():
+        if not paragrafo:
+            linhas.append("")
+            continue
+
+        linha_atual = ""
+        for palavra in paragrafo.split():
+            candidata = f"{linha_atual} {palavra}".strip()
+            if linha_atual and fonte_item.size(candidata)[0] > largura_maxima:
+                linhas.append(linha_atual)
+                linha_atual = palavra
+            else:
+                linha_atual = candidata
+
+        if linha_atual:
+            linhas.append(linha_atual)
+
+    return [
+        "\n".join(linhas[inicio:inicio + max_linhas])
+        for inicio in range(0, len(linhas), max_linhas)
+    ]
+
+
 
 #Loop principal do jogo
 game_ativo = True
@@ -242,6 +284,33 @@ while game_ativo:
                 elif botao_creditos.collidepoint(evento.pos):
 
                     cena = "creditos"
+
+            elif inventario_aberto and cena in cenarios and evento.button == 1:
+                painel_x = (WIDTH - painel_inventario.get_width()) // 2
+                painel_y = (HEIGHT - painel_inventario.get_height()) // 2
+
+                for indice, item_id in enumerate(sorted(jogador.inventario)):
+                    if indice >= len(SLOTS_INVENTARIO):
+                        break
+
+                    x, y = SLOTS_INVENTARIO[indice]
+                    area_slot = pygame.Rect(
+                        painel_x + x - 64,
+                        painel_y + y - 64,
+                        128,
+                        128,
+                    )
+
+                    if area_slot.collidepoint(evento.pos):
+                        item = itens_por_id.get(item_id)
+                        if item and item.texto_releitura:
+                            dialogos_pendentes = paginar_dialogo(
+                                item.texto_releitura
+                            )
+                            texto_dialogo = dialogos_pendentes.pop(0)
+                            dialogo_aberto = True
+                            inventario_aberto = False
+                        break
 
 
         # Eventos de teclado
@@ -425,15 +494,9 @@ while game_ativo:
             (painel_x, painel_y),
         )
 
-        slots = [
-            (120, 90), (300, 90), (480, 90),
-            (120, 250), (300, 250), (480, 250),
-            (120, 420), (300, 420), (480, 420),
-        ]
-
         for indice, item_id in enumerate(sorted(jogador.inventario)):
 
-            if indice >= len(slots):
+            if indice >= len(SLOTS_INVENTARIO):
                 break
 
             sprite = sprites_inventario.get(item_id)
@@ -454,7 +517,7 @@ while game_ativo:
                     tamanho_inv,
                 )
 
-                x, y = slots[indice]
+                x, y = SLOTS_INVENTARIO[indice]
 
                 rect = sprite_inv.get_rect(
                     center=(
@@ -477,19 +540,25 @@ while game_ativo:
             caixa_rect,
         )
 
-        texto = fonte_item.render(
-            texto_dialogo,
-            True,
-            (35, 35, 35),
-        )
+        linhas_dialogo = texto_dialogo.splitlines()
+        espacamento_linhas = fonte_item.get_linesize()
+        altura_texto = len(linhas_dialogo) * espacamento_linhas
+        inicio_y = caixa_rect.y + (caixa_rect.height - altura_texto) // 2
 
-        janela.blit(
-            texto,
-            (
-                caixa_rect.x + 38,
-                caixa_rect.y + 72,
-            ),
-        )
+        for indice, linha in enumerate(linhas_dialogo):
+            texto = fonte_item.render(
+                linha,
+                True,
+                (35, 35, 35),
+            )
+
+            janela.blit(
+                texto,
+                (
+                    caixa_rect.x + 38,
+                    inicio_y + indice * espacamento_linhas,
+                ),
+            )
 
 
     pygame.display.flip() 
