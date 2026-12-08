@@ -1,4 +1,3 @@
-
 import pygame
 from classes.coletavel import Coletavel
 from settings import HEIGHT, WIDTH
@@ -119,7 +118,7 @@ interacoes = [
                 "tipo": "cutscene",
                 "imagem": "src/imagens/cutscenes/chave_cutscene_01.jpeg",
                 "texto": "Parece haver algo brilhando ali.",
-            },            
+            },
             {
                 "tipo": "recompensa",
                 "item": "chave_vovo",
@@ -289,6 +288,87 @@ paredes_limites_jardim = [
 ]
 
 
+# Cutscene da viagem de ônibus até o Mercado de São José
+cutscene_onibus_mercado = [
+    # Ônibus 1
+    {
+        "tipo": "cutscene",
+        "imagem": "src/imagens/onibus_1.jpeg",
+        "texto": None,
+    },
+    {
+        "tipo": "cutscene",
+        "imagem": "src/imagens/onibus_1.jpeg",
+        "texto": "Vou em busca da minha avó. Espero encontrá-la.",
+    },
+
+    # Ônibus 2
+    {
+        "tipo": "cutscene",
+        "imagem": "src/imagens/onibus_2.jpeg",
+        "texto": None,
+    },
+    {
+        "tipo": "cutscene",
+        "imagem": "src/imagens/onibus_2.jpeg",
+        "texto": "No mercado, vou fazer as compras que ela pediu.",
+    },
+
+    # Ônibus 3
+    {
+        "tipo": "cutscene",
+        "imagem": "src/imagens/onibus_3.jpeg",
+        "texto": None,
+    },
+    {
+        "tipo": "cutscene",
+        "imagem": "src/imagens/onibus_3.jpeg",
+        "texto": "Cheguei! Vou comprar algo que ela gosta.",
+    },
+]
+
+
+# Cutscene da viagem de ônibus até a Cruz do Patrão
+# (ônibus 1 e 2 são compartilhados com o mercado; a chegada tem imagem própria)
+cutscene_onibus_cruz_patrao = [
+    # Ônibus 1
+    {
+        "tipo": "cutscene",
+        "imagem": "src/imagens/onibus_1.jpeg",
+        "texto": None,
+    },
+    {
+        "tipo": "cutscene",
+        "imagem": "src/imagens/onibus_1.jpeg",
+        "texto": "Será que a vovó foi passear perto do mar?",
+    },
+
+    # Ônibus 2
+    {
+        "tipo": "cutscene",
+        "imagem": "src/imagens/onibus_2.jpeg",
+        "texto": None,
+    },
+    {
+        "tipo": "cutscene",
+        "imagem": "src/imagens/onibus_2.jpeg",
+        "texto": "Ela sempre gostou de ver o mar. Vou procurar por lá.",
+    },
+
+    # Chegada à Cruz do Patrão
+    {
+        "tipo": "cutscene",
+        "imagem": "src/imagens/onibus_cruz_patrao.jpeg",
+        "texto": None,
+    },
+    {
+        "tipo": "cutscene",
+        "imagem": "src/imagens/onibus_cruz_patrao.jpeg",
+        "texto": "Cheguei na Cruz do Patrão. Será que ela está aqui?",
+    },
+]
+
+
 # Cenários do jogo
 cenarios = {
     "casa": {
@@ -366,6 +446,9 @@ cenarios = {
         "coletaveis": [],
         "interacoes": [],
         "saidas": [],
+
+        # Toca quando o jogador escolhe esse destino no mapa
+        "cutscene_chegada": cutscene_onibus_mercado,
     },
 
     "cruz_patrao": {
@@ -376,6 +459,9 @@ cenarios = {
         "coletaveis": [],
         "interacoes": [],
         "saidas": [],
+
+        # Toca quando o jogador escolhe esse destino no mapa
+        "cutscene_chegada": cutscene_onibus_cruz_patrao,
     },
 
     "jardim_botanico": {
