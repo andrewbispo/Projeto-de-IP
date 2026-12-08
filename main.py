@@ -440,9 +440,18 @@ while game_ativo:
 
             if sprite:
 
+                sprite_largura, sprite_altura = sprite.get_size()
+                fator_escala = min(
+                    64 / sprite_largura,
+                    64 / sprite_altura,
+                )
+                tamanho_inv = (
+                    max(1, round(sprite_largura * fator_escala)),
+                    max(1, round(sprite_altura * fator_escala)),
+                )
                 sprite_inv = pygame.transform.scale(
                     sprite,
-                    (64, 64)
+                    tamanho_inv,
                 )
 
                 x, y = slots[indice]
