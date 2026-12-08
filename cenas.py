@@ -168,23 +168,38 @@ coletaveis_quarto_avo = [
     Coletavel(
         item_id="bilhete_avo",
         nome="Bilhete da vovó",
-        imagem=None,
+        imagem= "src/sprites/coletaveis/bilhete.png",
         posicao=(870, 410),
         tamanho=(24, 18),
         rotacao=0,
         area_interacao=retangulo(800, 450, 945, 535),
         passos=[
             {
+                "tipo": "cutscene",
+                "imagem": "src/imagens/cutscene_bilhete.jpeg",
+                "texto": None,
+            },
+            {
+                "tipo": "cutscene",
+                "imagem": "src/imagens/cutscene_bilhete.jpeg",
+                "texto": "Um bilhete...",
+            },
+            {
+                "tipo": "cutscene",
+                "imagem": "src/imagens/cutscene_bilhete.jpeg",
+                "texto": "Deve ser da vovó.",
+            },
+            {
                 "tipo": "recompensa",
                 "item": "bilhete_avo",
             },
             {
                 "tipo": "dialogo",
-                "texto": "Encontrei um bilhete sobre a cadeira.",
+                "texto": "Vou guardá-lo para ler com calma.",
             },
             {
                 "tipo": "dialogo",
-                "texto": "Vou guardá-lo para ler com calma.",
+                "texto": "Você obteve: Bilhete da vovó.",
             },
         ],
     ),
