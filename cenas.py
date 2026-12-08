@@ -14,10 +14,13 @@ paredes_casa = [
     retangulo(42, 45, 60, 855),
     retangulo(42, 839, 438, 895),
     retangulo(543, 841, 1160, 895),
+    # Limite inferior da tela, mantendo a passagem sobre o tapete acessível
+    retangulo(0, 896, 1200, 897),
     retangulo(599, 43, 619, 714),
 
-    # Parede da sala, deixando espaço para a porta
+    # Parede da sala e colisão da porta de madeira
     retangulo(602, 228, 680, 506),
+    retangulo(680, 228, 790, 506),
     retangulo(790, 228, 1141, 506),
 
     retangulo(1141, 229, 1157, 854),
@@ -139,6 +142,8 @@ paredes_quarto_avo = [
     # Parede inferior, deixando a porta livre
     retangulo(40, 840, 438, 865),
     retangulo(543, 840, 1160, 865),
+    # Limite inferior da tela, mantendo a passagem sobre o tapete acessível
+    retangulo(0, 896, 1200, 897),
 
     # Cama e criado-mudo
     retangulo(60, 285, 435, 565),
@@ -226,29 +231,30 @@ cenarios = {
         "interacoes": interacoes,
 
         "saidas": [
-            # Passagem para o quarto da avó
+            # Porta com tapete: passagem para a rua, após obter os itens
             {
                 "area": retangulo(438, 810, 543, 896),
-                "destino": "quarto_avo",
-                "requisitos": [],
-            },
-
-            # Porta de madeira da sala para a rua
-            {
-                "area": retangulo(680, 430, 790, 520),
                 "destino": "rua",
                 "requisitos": [
                     "chave_vovo",
                     "dinheiro",
                     "cartao_vem",
                 ],
+                "spawn": (290, 760),
+            },
+
+            # Porta de madeira: passagem para o quarto da avó
+            {
+                "area": retangulo(680, 430, 790, 520),
+                "destino": "quarto_avo",
+                "requisitos": [],
             },
         ],
     },
 
     "quarto_avo": {
         "imagem": "src/imagens/quarto_avo.jpeg",
-        "spawn": (490, 700),
+        "spawn": (460, 850),
         "paredes": paredes_quarto_avo,
         "sobreposicao": [],
         "coletaveis": [],
@@ -259,6 +265,7 @@ cenarios = {
                 "area": retangulo(438, 810, 543, 896),
                 "destino": "casa",
                 "requisitos": [],
+                "spawn": (705, 506),
             },
         ],
     },
@@ -276,6 +283,7 @@ cenarios = {
                 "area": retangulo(240, 760, 360, 840),
                 "destino": "casa",
                 "requisitos": [],
+                "spawn": (460, 850),
             },
         ],
     },

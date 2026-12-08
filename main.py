@@ -73,8 +73,11 @@ for info in cenarios.values():
 jogador = Player(850, 640)
 
 
-def posicionar_jogador(jogador, nome_cena):
-    spawn_x, spawn_y = cenarios[nome_cena]["spawn"]
+def posicionar_jogador(jogador, nome_cena, spawn=None):
+    if spawn is None:
+        spawn = cenarios[nome_cena]["spawn"]
+
+    spawn_x, spawn_y = spawn
     jogador.rect.topleft = (spawn_x, spawn_y)
 
 
@@ -82,6 +85,7 @@ def posicionar_jogador(jogador, nome_cena):
 cena = "inicio"
 inventario_aberto = False
 dialogo_aberto = False
+saida_bloqueada = None
 
 texto_dialogo = ""
 dialogos_pendentes = []
@@ -146,9 +150,12 @@ def interagir(jogador, interacoes, coletaveis):
 
 
 # Verifica se o jogador pode mudar de cenário
-def verificar_saida(jogador, info):
+def verificar_saida(jogador, info, saida_bloqueada):
 
     for saida in info.get("saidas", []):
+
+        if saida is saida_bloqueada:
+            continue
 
         if jogador.rect.colliderect(saida["area"]):
 
@@ -172,14 +179,14 @@ def verificar_saida(jogador, info):
                     + ", ".join(nomes_faltando)
                 )
 
-                return None, texto
+                return None, texto, None
 
             destino = saida["destino"]
 
             if destino in cenarios:
-                return destino, None
+                return destino, None, saida.get("spawn")
 
-    return None, None
+    return None, None, None
 
 def preparar_proximo_passo(passos, jogador):
     while passos:
@@ -265,15 +272,22 @@ while game_ativo:
                     info = cenarios[cena]
 
                     #Primeiro da check nas saídas
-                    destino, mensagem = verificar_saida(
+                    destino, mensagem, spawn = verificar_saida(
                         jogador,
                         info,
+                        saida_bloqueada,
                     )
 
                     if destino:
 
                         cena = destino
-                        posicionar_jogador(jogador, destino)
+                        posicionar_jogador(jogador, destino, spawn)
+                        saida_bloqueada = None
+
+                        for saida in cenarios[destino].get("saidas", []):
+                            if jogador.rect.colliderect(saida["area"]):
+                                saida_bloqueada = saida
+                                break
 
                         dialogo_aberto = False
                         inventario_aberto = False
@@ -338,6 +352,12 @@ while game_ativo:
                 teclas,
                 info["paredes"],
             )
+
+            if (
+                saida_bloqueada
+                and not jogador.rect.colliderect(saida_bloqueada["area"])
+            ):
+                saida_bloqueada = None
 
         jogador.update()
 
