@@ -1,4 +1,3 @@
-
 import pygame
 from sys import exit
 
@@ -14,6 +13,10 @@ janela = pygame.display.set_mode((WIDTH, HEIGHT))
 pygame.display.set_caption("Pelas Ruas Que Andei")
 
 relogio = pygame.time.Clock()
+
+# True  = a viagem de ônibus toca toda vez que o jogador escolhe o destino
+# False = toca só na primeira vez que o jogador chega nesse lugar
+REPETIR_VIAGEM = True
 
 
 # Carrega as imagens
@@ -65,7 +68,8 @@ fonte_comandos_mapa = pygame.font.Font(
 imagens_cutscene = {}
 
 for info in cenarios.values():
-    passos_cutscene = []
+    # Começa pelas cutscenes de chegada (ex.: ônibus até o mercado)
+    passos_cutscene = list(info.get("cutscene_chegada", []))
 
     for interacao in info.get("interacoes", []):
         passos_cutscene.extend(interacao.get("passos", []))
@@ -119,6 +123,9 @@ dialogos_pendentes = []
 passos_ativos = []
 imagem_cutscene_atual = None
 fonte_item = pygame.font.Font("src/fontes/PixelifySans.ttf", 26)
+
+# Lugares cuja cutscene de chegada já foi mostrada
+cutscenes_vistas = set()
 
 
 # Nomes dos itens para mostrar no inventário
@@ -206,6 +213,27 @@ def trocar_cena(nome_cena, spawn=None):
         if jogador.rect.colliderect(saida["area"]):
             saida_bloqueada = saida
             break
+
+
+def viajar_pelo_mapa(nome_cena):
+    global passos_ativos
+    global texto_dialogo
+    global dialogo_aberto
+    global imagem_cutscene_atual
+
+    # Troca primeiro, porque trocar_cena zera os passos ativos
+    trocar_cena(nome_cena)
+
+    chegada = cenarios[nome_cena].get("cutscene_chegada")
+
+    # Toca a cutscene toda vez (REPETIR_VIAGEM = True)
+    # ou só na primeira vez que o jogador chega nesse lugar
+    if chegada and (REPETIR_VIAGEM or nome_cena not in cutscenes_vistas):
+        cutscenes_vistas.add(nome_cena)
+        passos_ativos = list(chegada)
+        passos_ativos, texto_dialogo, dialogo_aberto, imagem_cutscene_atual = (
+            preparar_proximo_passo(passos_ativos, jogador)
+        )
 
 
 def destino_mapa_no_ponto(posicao):
@@ -387,7 +415,7 @@ while game_ativo:
             elif mapa_aberto and evento.button == 1:
                 destino = destino_mapa_no_ponto(evento.pos)
                 if destino:
-                    trocar_cena(destino["cena"])
+                    viajar_pelo_mapa(destino["cena"])
 
             elif inventario_aberto and cena in cenarios and evento.button == 1:
                 painel_x = (WIDTH - painel_inventario.get_width()) // 2
@@ -433,7 +461,7 @@ while game_ativo:
                         None,
                     )
                     if destino:
-                        trocar_cena(destino["cena"])
+                        viajar_pelo_mapa(destino["cena"])
 
             elif (
                 evento.key == pygame.K_m
@@ -469,7 +497,8 @@ while game_ativo:
                     if dialogos_pendentes:
                         texto_dialogo = dialogos_pendentes.pop(0)
                     else:
-                        dialogo_aberto = False                
+                        dialogo_aberto = False
+                        imagem_cutscene_atual = None
 
 
                 else:
@@ -563,6 +592,10 @@ while game_ativo:
                 and not jogador.rect.colliderect(saida_bloqueada["area"])
             ):
                 saida_bloqueada = None
+
+        else:
+            # Fica parado enquanto lê diálogo, vê cutscene, mexe no inventário ou olha o mapa
+            jogador.estado = "parado"
 
         jogador.update()
 
