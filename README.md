@@ -26,8 +26,8 @@
 * Adaptação de estruturas de código pré-existentes para novos ambientes
 * Implementação da lógica de movimentação e natureza de NPC's hostis na gameplay
 
-### Lays Vitória Santana de Barros
+#### Lays Vitória Santana de Barros
 * Lógica de diálogo e visualização da interação com coletáveis
 
-### Tayná Rafaelly dos Santos
+#### Tayná Rafaelly dos Santos
 * Implementação de NPC's interativos por meio de diálogo
