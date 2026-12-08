@@ -173,6 +173,19 @@ coletaveis_quarto_avo = [
         tamanho=(24, 30),
         rotacao=0,
         area_interacao=retangulo(800, 450, 945, 535),
+        texto_releitura=(
+            "Meu bem,\n"
+            "saí cedinho e não quis te acordar. Tava dormindo que nem pedra no sofá, visse?\n\n"
+            "Quero que tu me quebre um galho no Mercado de São José. Leva o cartão do VEM e o dinheiro das compras, compra só o básico.\n\n"
+            "• macaxeira\n"
+            "• queijo coalho\n"
+            "• charque\n"
+            "• coentro\n"
+            "• cuscuz\n"
+            "• um caldo de cana pra tu, que merece\n\n"
+            "Volta antes de escurecer, meu xodó. Não demora que a chuva em Recife não avisa.\n"
+            "Beijo da Vó"
+        ),
         passos=[
             {
                 "tipo": "cutscene",

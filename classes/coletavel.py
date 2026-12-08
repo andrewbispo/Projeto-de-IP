@@ -16,6 +16,7 @@ class Coletavel:
         area_interacao: pygame.Rect,
         coletavel_no_chao: bool = True,
         passos: Optional[list] = None,
+        texto_releitura: Optional[str] = None,
     ):
         self.item_id = item_id
         self.nome = nome
@@ -27,6 +28,7 @@ class Coletavel:
         self.sprite: Optional[pygame.Surface] = None
         self.coletavel_no_chao = coletavel_no_chao
         self.passos = passos if passos is not None else []
+        self.texto_releitura = texto_releitura
 
     def carregar_sprite(self):
         if self.imagem is None:
