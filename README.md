@@ -1,6 +1,16 @@
 # Pelas Ruas Que Andei
 ## Resumo do jogo a ser adicionado posteriormente ==========================
 
+### Arquitetura do projeto
+Dividimos o código em vários arquivos para manter a organização.
+* cenas.py - Adiciona colisões das cenas e define a posição de cada item.
+* enemy.py - Cria a classe inimigo com dois tipos: o que segue o jogador e o que patrulha. Faz também a colisão dos inimigos com as paredes.
+* player.py - Cria a classe jogador com a movimentação e o dano ao entrar em contato com o inimigo.
+* settings.py - Armazena as principais configurações do jogo como as configurações básicas do jogador e do inimigo.
+* window.py - Armazena as configutações da tela do jogo
+* main.py - Faz o fluxo principal do jogo. 
+
+
 ### Autores
 
 #### Andrew Feitosa dos Santos Bispo
