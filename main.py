@@ -4,6 +4,7 @@ from sys import exit
 from pathlib import Path
 
 from classes.coletavel import Coletavel
+from classes.interface_inventario import InterfaceInventario
 from player import Player
 from cenas import cenarios, personagens, descricoes_itens
 from settings import WIDTH, HEIGHT
@@ -84,10 +85,6 @@ fonte_cruz = pygame.font.Font(
 
 caixa_dialogo = pygame.image.load(
     "src/imagens/caixa_dialogo.png"
-).convert_alpha()
-
-painel_inventario = pygame.image.load(
-    "src/imagens/inventario_layout.png"
 ).convert_alpha()
 
 imagem_mapa = pygame.image.load(
@@ -319,7 +316,6 @@ def posicionar_jogador(jogador, nome_cena, spawn=None):
 
 # Variáveis do jogo
 cena = "inicio"
-inventario_aberto = False
 dialogo_aberto = False
 mapa_aberto = False
 saida_bloqueada = None
@@ -362,6 +358,13 @@ fonte_popup_texto = carregar_fonte(
     CAMINHO_FONTE, 8, 16
 )
 
+interface_inventario = InterfaceInventario(
+    WIDTH,
+    HEIGHT,
+    sprites_inventario,
+    fonte_item,
+)
+
 
 # Estado das animações
 progresso_dialogo = 0.0
@@ -390,13 +393,6 @@ itens_por_id = {
 botao_jogar = pygame.Rect(444, 394, 310, 124)
 botao_sair = pygame.Rect(443, 537, 312, 122)
 botao_creditos = pygame.Rect(953, 777, 199, 78)
-
-
-SLOTS_INVENTARIO = [
-    (120, 90), (300, 90), (480, 90),
-    (120, 250), (300, 250), (480, 250),
-    (120, 420), (300, 420), (480, 420),
-]
 
 
 DESTINOS_MAPA = [
@@ -490,7 +486,6 @@ def trocar_cena(nome_cena, spawn=None):
 
     global cena
     global saida_bloqueada
-    global inventario_aberto
     global dialogo_aberto
     global mapa_aberto
     global texto_dialogo
@@ -512,7 +507,7 @@ def trocar_cena(nome_cena, spawn=None):
     )
 
     saida_bloqueada = None
-    inventario_aberto = False
+    interface_inventario.fechar()
     dialogo_aberto = False
     mapa_aberto = False
 
@@ -606,9 +601,7 @@ def interagir(jogador, interacoes, coletaveis):
         for coletavel in coletaveis
         if (
             coletavel.coletavel_no_chao
-            and not jogador.possui_item(
-                coletavel.item_id
-            )
+            and not coletavel.esta_coletado(jogador)
         )
     )
 
@@ -664,6 +657,15 @@ def verificar_saida(
                 for item in requisitos
                 if not jogador.possui_item(item)
             ]
+            moedas_necessarias = saida.get(
+                "requisitos_moedas",
+                0,
+            )
+
+            if jogador.lulacoins < moedas_necessarias:
+                faltando.append(
+                    f"{moedas_necessarias} LulaCoins"
+                )
 
             if faltando:
 
@@ -705,9 +707,11 @@ def preparar_proximo_passo(passos, jogador):
 
         if passo["tipo"] == "recompensa":
 
-            jogador.adicionar_item(
-                passo["item"]
-            )
+            coletavel = itens_por_id.get(passo["item"])
+            if coletavel is None:
+                jogador.adicionar_item(passo["item"])
+            else:
+                coletavel.conceder_recompensa(jogador)
 
             return passos, "", False, None
 
@@ -1289,7 +1293,7 @@ def atualizar_fase_cruz():
         return
 
     # pausa o cronometro enquanto o inventario ou mapa estiver aberto
-    if inventario_aberto or mapa_aberto:
+    if interface_inventario.inventario_aberto or mapa_aberto:
         tempo_cruz_inicio += relogio.get_time()
         return
     
@@ -1304,7 +1308,7 @@ def atualizar_fase_cruz():
     )
 
     # Os fantasmas ficam parados enquanto uma tela do jogo está aberta
-    if not inventario_aberto and not mapa_aberto:
+    if not interface_inventario.inventario_aberto and not mapa_aberto:
 
         for fantasma in fantasmas_cruz:
 
@@ -1437,64 +1441,24 @@ while game_ativo:
                     )
 
             elif (
-                inventario_aberto
+                interface_inventario.inventario_aberto
                 and cena in cenarios
                 and evento.button == 1
             ):
 
-                painel_x = (
-                    WIDTH
-                    - painel_inventario.get_width()
-                ) // 2
+                item_id = interface_inventario.item_na_posicao(
+                    evento.pos,
+                    jogador.inventario,
+                )
+                item = itens_por_id.get(item_id)
 
-                painel_y = (
-                    HEIGHT
-                    - painel_inventario.get_height()
-                ) // 2
-
-                for indice, item_id in enumerate(
-                    sorted(jogador.inventario)
-                ):
-
-                    if indice >= len(SLOTS_INVENTARIO):
-                        break
-
-                    x, y = SLOTS_INVENTARIO[indice]
-
-                    area_slot = pygame.Rect(
-                        painel_x + x - 64,
-                        painel_y + y - 64,
-                        128,
-                        128,
+                if item and item.texto_releitura:
+                    dialogos_pendentes = paginar_dialogo(
+                        item.texto_releitura
                     )
-
-                    if area_slot.collidepoint(
-                        evento.pos
-                    ):
-
-                        item = itens_por_id.get(
-                            item_id
-                        )
-
-                        if (
-                            item
-                            and item.texto_releitura
-                        ):
-
-                            dialogos_pendentes = (
-                                paginar_dialogo(
-                                    item.texto_releitura
-                                )
-                            )
-
-                            texto_dialogo = (
-                                dialogos_pendentes.pop(0)
-                            )
-
-                            dialogo_aberto = True
-                            inventario_aberto = False
-
-                        break
+                    texto_dialogo = dialogos_pendentes.pop(0)
+                    dialogo_aberto = True
+                    interface_inventario.fechar()
 
         # Teclado
         if evento.type == pygame.KEYDOWN:
@@ -1538,7 +1502,7 @@ while game_ativo:
             elif (
                 evento.key == pygame.K_m
                 and cena in CENAS_COM_MAPA_ATALHO
-                and not inventario_aberto
+                and not interface_inventario.inventario_aberto
                 and not dialogo_aberto
             ):
 
@@ -1552,9 +1516,7 @@ while game_ativo:
                 and not cruz_game_over
             ):
 
-                inventario_aberto = (
-                    not inventario_aberto
-                )
+                interface_inventario.alternar()
 
             # ENTER avança os diálogos
             elif (
@@ -1563,7 +1525,7 @@ while game_ativo:
                     pygame.K_KP_ENTER,
                 )
                 and cena in cenarios
-                and not inventario_aberto
+                and not interface_inventario.inventario_aberto
                 and dialogo_aberto
             ):
 
@@ -1594,7 +1556,7 @@ while game_ativo:
             elif (
                 evento.key == pygame.K_e
                 and cena in cenarios
-                and not inventario_aberto
+                and not interface_inventario.inventario_aberto
                 and not cruz_game_over
             ):
 
@@ -1748,7 +1710,7 @@ while game_ativo:
 
         # Movimentação
         pode_mover = (
-            not inventario_aberto
+            not interface_inventario.inventario_aberto
             and not dialogo_aberto
             and not mapa_aberto
             and not cruz_game_over
@@ -1894,77 +1856,10 @@ while game_ativo:
                 (0, 0),
             )
 
-    # Inventário
-    if inventario_aberto and cena in cenarios:
-
-        painel_x = (
-            WIDTH - painel_inventario.get_width()
-        ) // 2
-
-        painel_y = (
-            HEIGHT - painel_inventario.get_height()
-        ) // 2
-
-        janela.blit(
-            painel_inventario,
-            (painel_x, painel_y),
-        )
-
-        for indice, item_id in enumerate(
-            sorted(jogador.inventario)
-        ):
-
-            if indice >= len(SLOTS_INVENTARIO):
-                break
-
-            sprite = sprites_inventario.get(
-                item_id
-            )
-
-            if sprite:
-
-                sprite_largura, sprite_altura = (
-                    sprite.get_size()
-                )
-
-                fator_escala = min(
-                    64 / sprite_largura,
-                    64 / sprite_altura,
-                )
-
-                tamanho_inv = (
-                    max(
-                        1,
-                        round(
-                            sprite_largura * fator_escala
-                        ),
-                    ),
-                    max(
-                        1,
-                        round(
-                            sprite_altura * fator_escala
-                        ),
-                    ),
-                )
-
-                sprite_inv = pygame.transform.scale(
-                    sprite,
-                    tamanho_inv,
-                )
-
-                x, y = SLOTS_INVENTARIO[indice]
-
-                rect = sprite_inv.get_rect(
-                    center=(
-                        painel_x + x,
-                        painel_y + y,
-                    )
-                )
-
-                janela.blit(
-                    sprite_inv,
-                    rect,
-                )
+    interface_inventario.desenhar_inventario(
+        janela,
+        jogador,
+    )
 
     # Popup de item e diálogos
     atualizar_popup_item()
@@ -2030,6 +1925,12 @@ while game_ativo:
         janela.blit(
             dica_mapa,
             dica_rect,
+        )
+
+    if cena in cenarios:
+        interface_inventario.desenhar_hud_moedas(
+            janela,
+            jogador.lulacoins,
         )
 
     pygame.display.flip()

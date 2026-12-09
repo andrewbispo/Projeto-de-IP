@@ -25,7 +25,6 @@ personagens = {
 
 descricoes_itens = {
     "chave_vovo": "Abre o quarto da vovó.",
-    "dinheiro": "Para as compras no Mercado de São José.",
     "cartao_vem": "Agora você pode utilizar o transporte público do Recife!",
     "bilhete_avo": "Clique nele no inventário para reler.",
 }
@@ -102,6 +101,7 @@ coletaveis_casa = [
         tamanho=(32, 32),
         rotacao=0,
         area_interacao=retangulo(380, 540, 465, 625),
+        valor_moedas=50,
         passos=[
             {
                 "tipo": "recompensa",
@@ -421,9 +421,9 @@ cenarios = {
                 "destino": "rua",
                 "requisitos": [
                     "chave_vovo",
-                    "dinheiro",
                     "cartao_vem",
                 ],
+                "requisitos_moedas": 50,
                 "spawn": (290, 760),
             },
             {

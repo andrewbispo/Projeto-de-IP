@@ -20,6 +20,8 @@ class Player:
         self.estado = "parado"
         self.direcao = "baixo"
         self.inventario = set()
+        self.lulacoins = 0
+        self.coletaveis_coletados = set()
         self.sprites = self.load_sprites()
 
         self.speed = PLAYER_SPEED
@@ -35,6 +37,20 @@ class Player:
 
     def possui_item(self, item_id):
         return item_id in self.inventario
+
+    def adicionar_lulacoins(
+        self,
+        quantidade: int,
+        coletavel_id: str,
+    ) -> bool:
+        if quantidade <= 0:
+            raise ValueError("A quantidade de LulaCoins deve ser positiva.")
+        if coletavel_id in self.coletaveis_coletados:
+            return False
+
+        self.lulacoins += quantidade
+        self.coletaveis_coletados.add(coletavel_id)
+        return True
 
     def load_sprites(self):
         sprites = {"parado": {}, "andando": {}}
