@@ -61,9 +61,9 @@ fantasmas = [
     Fantasma(1050, 400, "roxo"), # roxo 3
 
 
-    Fantasma(600, 720, "azul"), # azul 1
-    Fantasma(450, 360, "azul"), # azul 2
-    Fantasma(60, 550, "azul"),  # azul 3
+    Fantasma(900, 720, "azul"), # azul 1
+    Fantasma(100, 800, "azul"), # azul 2
+    Fantasma(220, 500, "azul"),  # azul 3
 
     Fantasma(900, 430, "rosa"), # rosa 1
     Fantasma(600, 350, "rosa"), # rosa 2
