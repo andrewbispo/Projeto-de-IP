@@ -1286,6 +1286,11 @@ def atualizar_fase_cruz():
     ):
         return
 
+    # pausa o cronometro enquanto o inventario ou mapa estiver aberto
+    if inventario_aberto or mapa_aberto:
+        tempo_cruz_inicio += relogio.get_time()
+        return
+    
     tempo_decorrido = (
         pygame.time.get_ticks()
         - tempo_cruz_inicio
