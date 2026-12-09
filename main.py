@@ -5,6 +5,7 @@ from pathlib import Path
 
 from classes.coletavel import Coletavel
 from classes.interface_inventario import InterfaceInventario
+from classes.loja import Loja
 from player import Player
 from cenas import cenarios, personagens, descricoes_itens
 from settings import WIDTH, HEIGHT
@@ -431,7 +432,6 @@ interface_inventario = InterfaceInventario(
     fonte_item,
 )
 
-
 # Estado das animações
 progresso_dialogo = 0.0
 ultima_fala = None
@@ -453,6 +453,18 @@ itens_por_id = {
     for info in cenarios.values()
     for item in info["coletaveis"]
 }
+
+loja_queijo = Loja(
+    WIDTH,
+    HEIGHT,
+    produto=itens_por_id["queijo_manteiga"],
+    preco=10,
+    descricao="Recupera 2 vidas na Cruz do Patrão.",
+    fonte_titulo=fonte_popup_titulo,
+    fonte_nome=fonte_popup_nome,
+    fonte_texto=fonte_popup_texto,
+    titulo="BANCA DE QUEIJO",
+)
 
 
 # Botões da tela inicial
@@ -569,6 +581,8 @@ def trocar_cena(nome_cena, spawn=None):
     jogador.definir_escala_cenario(
         cenarios[nome_cena].get("escala_personagem", 1.0)
     )
+
+    loja_queijo.fechar()
 
     posicionar_jogador(
         jogador,
@@ -806,6 +820,36 @@ def preparar_proximo_passo(passos, jogador):
             )
 
     return [], "", False, None
+
+
+def usar_queijo_manteiga():
+    global dialogo_aberto
+    global texto_dialogo
+
+    item_id = loja_queijo.item_id
+    if not jogador.possui_item(item_id):
+        return
+
+    if (
+        cena != "cruz_patrao"
+        or not cruz_ativa
+        or cruz_vitoria
+        or cruz_game_over
+    ):
+        texto_dialogo = (
+            "Só posso consumir o queijo durante a fase da Cruz do Patrão."
+        )
+    elif not 1 < jogador.lives < 3:
+        texto_dialogo = (
+            "O queijo só pode ser consumido quando eu tiver 2 vidas."
+        )
+    else:
+        jogador.lives += 2
+        jogador.remover_item(item_id)
+        texto_dialogo = "Queijo consumido! Ganhei 2 vidas."
+
+    interface_inventario.fechar()
+    dialogo_aberto = True
 
 
 def paginar_dialogo(texto):
@@ -1485,7 +1529,15 @@ while game_ativo:
         # Cliques na tela
         if evento.type == pygame.MOUSEBUTTONDOWN:
 
-            if cena == "inicio":
+            if loja_queijo.aberta:
+
+                if evento.button == 1:
+                    loja_queijo.processar_clique(
+                        evento.pos,
+                        jogador,
+                    )
+
+            elif cena == "inicio":
 
                 if botao_jogar.collidepoint(evento.pos):
 
@@ -1522,7 +1574,10 @@ while game_ativo:
                 )
                 item = itens_por_id.get(item_id)
 
-                if item and item.texto_releitura:
+                if item_id == loja_queijo.item_id:
+                    usar_queijo_manteiga()
+
+                elif item and item.texto_releitura:
                     dialogos_pendentes = paginar_dialogo(
                         item.texto_releitura
                     )
@@ -1533,8 +1588,14 @@ while game_ativo:
         # Teclado
         if evento.type == pygame.KEYDOWN:
 
+            if loja_queijo.aberta:
+                loja_queijo.processar_tecla(
+                    evento.key,
+                    jogador,
+                )
+
             # Reinicia a fase se perder todas as vidas
-            if (
+            elif (
                 cena == "cruz_patrao"
                 and evento.key == pygame.K_r
                 and cruz_game_over
@@ -1714,7 +1775,11 @@ while game_ativo:
 
                         elif alvo:
 
-                            if alvo.get("acao") == "mapa":
+                            if alvo.get("acao") == "loja_queijo":
+
+                                loja_queijo.abrir()
+
+                            elif alvo.get("acao") == "mapa":
 
                                 mapa_aberto = True
 
@@ -1781,6 +1846,7 @@ while game_ativo:
         # Movimentação
         pode_mover = (
             not interface_inventario.inventario_aberto
+            and not loja_queijo.aberta
             and not dialogo_aberto
             and not mapa_aberto
             and not cruz_game_over
@@ -2003,6 +2069,11 @@ while game_ativo:
             janela,
             jogador.lulacoins,
         )
+
+    loja_queijo.desenhar(
+        janela,
+        jogador,
+    )
 
     pygame.display.flip()
     relogio.tick(60)

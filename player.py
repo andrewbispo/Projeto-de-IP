@@ -48,6 +48,9 @@ class Player:
     def possui_item(self, item_id):
         return item_id in self.inventario
 
+    def remover_item(self, item_id):
+        self.inventario.remove(item_id)
+
     def adicionar_lulacoins(
         self,
         quantidade: int,

@@ -27,6 +27,7 @@ descricoes_itens = {
     "chave_vovo": "Abre o quarto da vovó.",
     "cartao_vem": "Agora você pode utilizar o transporte público do Recife!",
     "bilhete_avo": "Clique nele no inventário para reler.",
+    "queijo_manteiga": "Recupera 2 vidas",
 }
 
 
@@ -479,8 +480,25 @@ cenarios = {
         "spawn": (600, 800),
         "paredes": paredes_limites_destinos,
         "sobreposicao": [],
-        "coletaveis": [],
-        "interacoes": [],
+        "coletaveis": [
+            Coletavel(
+                item_id="queijo_manteiga",
+                nome="Queijo de manteiga",
+                imagem="src/sprites/coletaveis/queijo_manteiga.png",
+                posicao=(0, 0),
+                tamanho=(64, 64),
+                rotacao=0,
+                area_interacao=retangulo(0, 0, 1, 1),
+                coletavel_no_chao=False,
+            ),
+        ],
+        "interacoes": [
+            {
+                "id": "vendedora_queijo",
+                "area": retangulo(430, 770, 555, 840),
+                "acao": "loja_queijo",
+            },
+        ],
         "saidas": [],
         "cutscene_chegada": cutscene_onibus_mercado,
     },
