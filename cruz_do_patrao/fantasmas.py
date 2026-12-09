@@ -13,7 +13,7 @@ class Fantasma:
 
         # posicao inicial e velocidade do fantasma
         self.rect = self.imagem.get_rect(topleft=(x, y))
-        self.speed = 4
+        self.speed = 3
 
         self.direcoes = [(0, -1), (0, 1), (-1, 0), (1, 0)]
         # direcao aleatoria inicial
