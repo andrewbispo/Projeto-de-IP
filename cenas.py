@@ -6,6 +6,27 @@ from settings import HEIGHT, WIDTH
 def retangulo(x1, y1, x2, y2):
     return pygame.Rect(x1, y1, x2 - x1, y2 - y1)
 
+personagens = {
+    "protagonista": {
+        "nome": "Você",
+        "retrato": "src/imagens/protagonista.png",
+    },
+    "avo": {
+        "nome": "Vovó",
+        "retrato": "src/imagens/avo.png",
+    },
+    "vendedor": {
+        "nome": "Vendedor",
+        "retrato": "src/imagens/vendedor.png",
+    },
+}
+
+descricoes_itens = {
+    "chave_vovo": "Abre o quarto da vovó.",
+    "dinheiro": "Para as compras no Mercado de São José.",
+    "cartao_vem": "Agora você pode utilizar o transporte público do Recife!",
+    "bilhete_avo": "Clique nele no inventário para reler.",
+}
 
 # Colisões da casa
 paredes_casa = [
@@ -62,6 +83,16 @@ coletaveis_casa = [
         rotacao=90,
         area_interacao=retangulo(908, 612, 972, 684),
         coletavel_no_chao=False,
+        passos=[
+            {
+                "tipo": "recompensa",
+                "item": "chave_vovo",
+            },
+            {
+                "tipo": "dialogo",
+                "texto": "Agora posso abrir a porta do quarto da vovó.",
+            },
+        ],
     ),
 
     Coletavel(
@@ -72,6 +103,16 @@ coletaveis_casa = [
         tamanho=(32, 32),
         rotacao=0,
         area_interacao=retangulo(380, 540, 465, 625),
+        passos=[
+            {
+                "tipo": "recompensa",
+                "item": "dinheiro",
+            },
+            {
+                "tipo": "dialogo",
+                "texto": "Isso deve dar para as compras da vovó.",
+            },
+        ],
     ),
 
     Coletavel(
@@ -82,8 +123,19 @@ coletaveis_casa = [
         tamanho=(30, 30),
         rotacao=0,
         area_interacao=retangulo(850, 540, 940, 620),
+        passos=[
+            {
+                "tipo": "recompensa",
+                "item": "cartao_vem",
+            },
+            {
+                "tipo": "dialogo",
+                "texto": "Agora sim! Com o cartão VEM, eu posso pegar o ônibus.",
+            },
+        ],
     ),
 ]
+   
 
 
 # Objetos com os quais o jogador pode interagir
@@ -125,7 +177,7 @@ interacoes = [
             },
             {
                 "tipo": "dialogo",
-                "texto": "Você obteve uma chave.",
+                "texto": "Achei a chave da vovó!",
             },
         ],
     },
@@ -210,10 +262,7 @@ coletaveis_quarto_avo = [
                 "tipo": "dialogo",
                 "texto": "Vou guardá-lo para ler com calma.",
             },
-            {
-                "tipo": "dialogo",
-                "texto": "Você obteve: Bilhete da vovó.",
-            },
+        
         ],
     ),
 ]
