@@ -24,7 +24,6 @@ class Fantasma:
         tela.blit(self.imagem, self.rect)
 
     def move(self, paredes):
-
         tempo_atual = pygame.time.get_ticks()
 
         # sorteio de direcao dos fantasmas
@@ -32,13 +31,16 @@ class Fantasma:
             self.direcao = random.choice(self.direcoes)
             self.ultimo_sorteio = tempo_atual
 
-        posicao_anterior = self.rect.copy()
-
         self.rect.x += self.direcao[0] * self.speed
         self.rect.y += self.direcao[1] * self.speed
 
-        #verifica se o fantasma bateu em alguma parede
-        for parede in paredes:
-            if self.rect.colliderect(parede):
-                self.rect = posicao_anterior
-              
+        if any(self.rect.colliderect(parede) for parede in paredes):
+            dx = self.direcao[0]
+            dy = self.direcao[1]
+
+            if dx != 0:
+                self.rect.x -= dx * self.speed
+                self.direcao = (-dx, 0)
+            elif dy != 0:
+                self.rect.y -= dy * self.speed
+                self.direcao = (0, -dy)

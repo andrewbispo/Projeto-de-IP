@@ -66,6 +66,10 @@ class Player:
         if deslocamento == 0:
             return
 
+        deslocamento = int(deslocamento)
+        if deslocamento == 0:
+            return
+
         if eixo == "x":
             self.rect.x += deslocamento
         else:
@@ -115,18 +119,14 @@ class Player:
             return
 
         if dx != 0 and dy != 0:
-            dx *= 0.707106
-            dy *= 0.707106
+            dx = round(dx * 0.707106)
+            dy = round(dy * 0.707106)
 
-        maior_deslocamento = max(abs(dx), abs(dy))
-        quantidade_passos = max(1, int(maior_deslocamento) + 1)
+        for _ in range(abs(dx)):
+            self.mover_e_colidir(1 if dx > 0 else -1, walls, "x")
 
-        passo_x = dx / quantidade_passos
-        passo_y = dy / quantidade_passos
-
-        for _ in range(quantidade_passos):
-            self.mover_e_colidir(passo_x, walls, "x")
-            self.mover_e_colidir(passo_y, walls, "y")
+        for _ in range(abs(dy)):
+            self.mover_e_colidir(1 if dy > 0 else -1, walls, "y")
 
     def activate_boost(self):
         self.speed = BOOST_SPEED

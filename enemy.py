@@ -11,24 +11,27 @@ class Enemy:
         self.direction = 1
 
     def move_with_collision(self, dx, dy, walls):
+        for _ in range(abs(dx)):
+            deslocamento = 1 if dx > 0 else -1
+            self.rect.x += deslocamento
 
-        self.rect.x += dx
+            for wall in walls:
+                if self.rect.colliderect(wall):
+                    if deslocamento > 0:
+                        self.rect.right = wall.left
+                    else:
+                        self.rect.left = wall.right
 
-        for wall in walls:
-            if self.rect.colliderect(wall):
-                if dx > 0:
-                    self.rect.right = wall.left
-                elif dx < 0:
-                    self.rect.left = wall.right
+        for _ in range(abs(dy)):
+            deslocamento = 1 if dy > 0 else -1
+            self.rect.y += deslocamento
 
-        self.rect.y += dy
-
-        for wall in walls:
-            if self.rect.colliderect(wall):
-                if dy > 0:
-                    self.rect.bottom = wall.top
-                elif dy < 0:
-                    self.rect.top = wall.bottom
+            for wall in walls:
+                if self.rect.colliderect(wall):
+                    if deslocamento > 0:
+                        self.rect.bottom = wall.top
+                    else:
+                        self.rect.top = wall.bottom
 
     def chase_player(self, player, walls):
 
