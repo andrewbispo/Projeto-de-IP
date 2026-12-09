@@ -472,8 +472,11 @@ cenarios = {
     },
 
     "mercado_sao_jose": {
-        "imagem": "src/imagens/Mercado São José Dentro.png",
-        "spawn": (600, 700),
+        "imagem": "src/imagens/Mercado São José Dentro.jpg",
+        "preservar_proporcao": True,
+        "escala_personagem": 0.75,
+        "mascara_colisao": "src/imagens/mascara_mercado.png",
+        "spawn": (600, 800),
         "paredes": paredes_limites_destinos,
         "sobreposicao": [],
         "coletaveis": [],

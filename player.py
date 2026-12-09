@@ -17,12 +17,22 @@ class Player:
 
     def __init__(self, x, y):
         self.rect = pygame.Rect(x, y, 60, 28)
+        self.mascara_hitbox = pygame.Mask(
+            self.rect.size,
+            fill=True,
+        )
         self.estado = "parado"
         self.direcao = "baixo"
         self.inventario = set()
         self.lulacoins = 0
         self.coletaveis_coletados = set()
-        self.sprites = self.load_sprites()
+        self.escala_cenario = 1.0
+        self.escala_sprite = self.SPRITE_SCALE
+        self.sprites_originais = self.load_sprites()
+        self.sprites = self.escalar_sprites(
+            self.sprites_originais,
+            self.escala_sprite,
+        )
 
         self.speed = PLAYER_SPEED
         self.lives = PLAYER_LIVES
@@ -52,6 +62,19 @@ class Player:
         self.coletaveis_coletados.add(coletavel_id)
         return True
 
+    def definir_escala_cenario(self, escala):
+        if escala <= 0:
+            raise ValueError("A escala do cenário deve ser positiva.")
+        if escala == self.escala_cenario:
+            return
+
+        self.escala_cenario = escala
+        self.escala_sprite = self.SPRITE_SCALE * escala
+        self.sprites = self.escalar_sprites(
+            self.sprites_originais,
+            self.escala_sprite,
+        )
+
     def load_sprites(self):
         sprites = {"parado": {}, "andando": {}}
         sprite_dir = Path("src/sprites/courier/assets")
@@ -62,12 +85,9 @@ class Player:
                 frames = []
 
                 for frame_path in sorted(frame_dir.glob("*.png")):
-                    frame = pygame.image.load(str(frame_path))
-                    size = (
-                        round(frame.get_width() * self.SPRITE_SCALE),
-                        round(frame.get_height() * self.SPRITE_SCALE),
+                    frames.append(
+                        pygame.image.load(str(frame_path))
                     )
-                    frames.append(pygame.transform.scale(frame, size))
 
                 if not frames:
                     raise FileNotFoundError(
@@ -78,12 +98,64 @@ class Player:
 
         return sprites
 
-    def mover_e_colidir(self, deslocamento, paredes, eixo):
+    @staticmethod
+    def escalar_sprites(sprites, escala):
+        sprites_escalados = {"parado": {}, "andando": {}}
+
+        for estado, direcoes in sprites.items():
+            for direcao, frames in direcoes.items():
+                sprites_escalados[estado][direcao] = [
+                    pygame.transform.scale(
+                        frame,
+                        (
+                            max(1, round(frame.get_width() * escala)),
+                            max(1, round(frame.get_height() * escala)),
+                        ),
+                    )
+                    for frame in frames
+                ]
+
+        return sprites_escalados
+
+    def mover_e_colidir(
+        self,
+        deslocamento,
+        paredes,
+        eixo,
+        mascara_colisao=None,
+    ):
         if deslocamento == 0:
             return
 
         deslocamento = int(deslocamento)
         if deslocamento == 0:
+            return
+
+        if mascara_colisao is not None:
+            direcao = 1 if deslocamento > 0 else -1
+
+            for _ in range(abs(deslocamento)):
+                if eixo == "x":
+                    self.rect.x += direcao
+                else:
+                    self.rect.y += direcao
+
+                colidiu_com_parede = any(
+                    self.rect.colliderect(parede)
+                    for parede in paredes
+                )
+                colidiu_com_mascara = mascara_colisao.overlap(
+                    self.mascara_hitbox,
+                    self.rect.topleft,
+                ) is not None
+
+                if colidiu_com_parede or colidiu_com_mascara:
+                    if eixo == "x":
+                        self.rect.x -= direcao
+                    else:
+                        self.rect.y -= direcao
+                    break
+
             return
 
         if eixo == "x":
@@ -106,7 +178,7 @@ class Player:
                 else:
                     self.rect.top = parede.bottom
 
-    def move(self, keys, walls):
+    def move(self, keys, walls, collision_mask=None):
         dx = 0
         dy = 0
 
@@ -139,10 +211,20 @@ class Player:
             dy = round(dy * 0.707106)
 
         for _ in range(abs(dx)):
-            self.mover_e_colidir(1 if dx > 0 else -1, walls, "x")
+            self.mover_e_colidir(
+                1 if dx > 0 else -1,
+                walls,
+                "x",
+                collision_mask,
+            )
 
         for _ in range(abs(dy)):
-            self.mover_e_colidir(1 if dy > 0 else -1, walls, "y")
+            self.mover_e_colidir(
+                1 if dy > 0 else -1,
+                walls,
+                "y",
+                collision_mask,
+            )
 
     def activate_boost(self):
         self.speed = BOOST_SPEED
@@ -181,8 +263,8 @@ class Player:
 
         position = sprite.get_rect(
             topleft=(
-                self.rect.centerx - round(pivot_x * self.SPRITE_SCALE),
-                self.rect.bottom - round(pivot_y * self.SPRITE_SCALE),
+                self.rect.centerx - round(pivot_x * self.escala_sprite),
+                self.rect.bottom - round(pivot_y * self.escala_sprite),
             )
         )
 
