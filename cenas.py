@@ -1,3 +1,4 @@
+
 import pygame
 from classes.coletavel import Coletavel
 from settings import HEIGHT, WIDTH
@@ -5,6 +6,7 @@ from settings import HEIGHT, WIDTH
 
 def retangulo(x1, y1, x2, y2):
     return pygame.Rect(x1, y1, x2 - x1, y2 - y1)
+
 
 personagens = {
     "protagonista": {
@@ -28,18 +30,16 @@ descricoes_itens = {
     "bilhete_avo": "Clique nele no inventário para reler.",
 }
 
-# Colisões da casa
+
 paredes_casa = [
     retangulo(69, 157, 170, 415),
     retangulo(42, 44, 598, 386),
     retangulo(42, 45, 60, 855),
     retangulo(42, 839, 438, 895),
     retangulo(543, 841, 1160, 895),
-    # Limite inferior da tela, mantendo a passagem sobre o tapete acessível
     retangulo(0, 896, 1200, 897),
     retangulo(599, 43, 619, 714),
 
-    # Parede da sala e colisão da porta de madeira
     retangulo(602, 228, 680, 506),
     retangulo(680, 228, 790, 506),
     retangulo(790, 228, 1141, 506),
@@ -72,7 +72,6 @@ sobreposicao_casa = [
 ]
 
 
-# Itens que o jogador precisa encontrar
 coletaveis_casa = [
     Coletavel(
         item_id="chave_vovo",
@@ -135,10 +134,8 @@ coletaveis_casa = [
         ],
     ),
 ]
-   
 
 
-# Objetos com os quais o jogador pode interagir
 interacoes = [
     {
         "id": "vaso_esquerdo",
@@ -184,31 +181,25 @@ interacoes = [
 ]
 
 
-# Colisões do quarto da avó
 paredes_quarto_avo = [
-    # Moldura superior e laterais do cômodo
     retangulo(154, 145, 1045, 170),
     retangulo(154, 170, 180, 716),
     retangulo(1022, 170, 1045, 716),
 
-    # Móveis encostados na parede do fundo
-    retangulo(183, 320, 355, 595),  # Cama
-    retangulo(360, 350, 448, 452),  # Criado-mudo
-    retangulo(450, 225, 600, 452),  # Guarda-roupa
-    retangulo(600, 335, 740, 452),  # Cômoda
-    retangulo(740, 390, 816, 415),  # Parede abaixo da janela
-    retangulo(816, 335, 929, 488),  # Cadeira de balanço
-    retangulo(968, 375, 1022, 439),  # Vaso junto à janela
+    retangulo(183, 320, 355, 595),
+    retangulo(360, 350, 448, 452),
+    retangulo(450, 225, 600, 452),
+    retangulo(600, 335, 740, 452),
+    retangulo(740, 390, 816, 415),
+    retangulo(816, 335, 929, 488),
+    retangulo(968, 375, 1022, 439),
 
-    # Mesa de costura e móvel inferior direito
     retangulo(925, 450, 1010, 590),
     retangulo(960, 590, 1022, 714),
 
-    # Vasos no canto inferior esquerdo
     retangulo(195, 650, 250, 714),
     retangulo(275, 668, 338, 714),
 
-    # Fundo preto fora do cômodo e paredes laterais do corredor da porta
     retangulo(0, 716, 417, 896),
     retangulo(565, 716, 1200, 896),
     retangulo(417, 716, 438, 790),
@@ -216,11 +207,12 @@ paredes_quarto_avo = [
     retangulo(417, 790, 565, 896),
 ]
 
+
 coletaveis_quarto_avo = [
     Coletavel(
         item_id="bilhete_avo",
         nome="Bilhete da vovó",
-        imagem= "src/sprites/coletaveis/bilhete.png",
+        imagem="src/sprites/coletaveis/bilhete.png",
         posicao=(860, 410),
         tamanho=(24, 30),
         rotacao=0,
@@ -262,58 +254,42 @@ coletaveis_quarto_avo = [
                 "tipo": "dialogo",
                 "texto": "Vou guardá-lo para ler com calma.",
             },
-        
         ],
     ),
 ]
 
 
-# Colisões da rua
 paredes_rua = [
-    # Casas do outro lado da rua
     retangulo(0, 0, 1200, 235),
-
-    # Fachada da casa amarela
     retangulo(0, 365, 635, 760),
 
-    # Limites laterais
     retangulo(0, 235, 15, 896),
     retangulo(1185, 235, 1200, 896),
 
-    # Moto
     retangulo(170, 245, 275, 300),
-
-    # Carro
     retangulo(755, 285, 905, 380),
 
-    # Postes
     retangulo(55, 450, 80, 820),
     retangulo(940, 245, 965, 420),
     retangulo(1150, 260, 1175, 470),
 
-    # Cerca superior do quintal
     retangulo(635, 485, 1145, 515),
-
-    # Cerca inferior do quintal
     retangulo(628, 740, 805, 770),
     retangulo(900, 740, 1145, 770),
 
-    # Árvores
     retangulo(665, 475, 710, 530),
     retangulo(660, 595, 705, 655),
 
-    # Palmeira
     retangulo(1060, 620, 1110, 690),
 
-    # Mesa e bancos
     retangulo(730, 565, 870, 665),
 
-    # Plantas e vasos
     retangulo(780, 520, 820, 570),
     retangulo(800, 690, 840, 735),
     retangulo(850, 690, 885, 735),
     retangulo(1080, 480, 1120, 530),
 ]
+
 
 interacoes_rua = [
     {
@@ -323,12 +299,14 @@ interacoes_rua = [
     },
 ]
 
+
 paredes_limites_destinos = [
     retangulo(0, 0, WIDTH, 16),
     retangulo(0, 0, 16, HEIGHT),
     retangulo(WIDTH - 16, 0, WIDTH, HEIGHT),
     retangulo(0, HEIGHT - 16, WIDTH, HEIGHT),
 ]
+
 
 paredes_limites_jardim = [
     *paredes_limites_destinos,
@@ -337,9 +315,30 @@ paredes_limites_jardim = [
 ]
 
 
-# Cutscene da viagem de ônibus até o Mercado de São José
+paredes_cruz_patrao = [
+    *paredes_limites_destinos,
+
+    retangulo(0, 0, WIDTH, 230),
+
+    retangulo(470, 420, 730, 580),
+
+    retangulo(180, 325, 425, 350),
+    retangulo(725, 325, 965, 350),
+
+    retangulo(125, 655, 540, 685),
+    retangulo(725, 655, 1020, 685),
+
+    retangulo(140, 330, 165, 455),
+    retangulo(140, 530, 165, 655),
+    retangulo(980, 330, 1005, 455),
+    retangulo(980, 530, 1005, 655),
+
+    retangulo(310, 445, 350, 590),
+    retangulo(850, 445, 890, 590),
+]
+
+
 cutscene_onibus_mercado = [
-    # Ônibus 1
     {
         "tipo": "cutscene",
         "imagem": "src/imagens/onibus_1.jpeg",
@@ -350,8 +349,6 @@ cutscene_onibus_mercado = [
         "imagem": "src/imagens/onibus_1.jpeg",
         "texto": "Vou em busca da minha avó. Espero encontrá-la.",
     },
-
-    # Ônibus 2
     {
         "tipo": "cutscene",
         "imagem": "src/imagens/onibus_2.jpeg",
@@ -362,8 +359,6 @@ cutscene_onibus_mercado = [
         "imagem": "src/imagens/onibus_2.jpeg",
         "texto": "No mercado, vou fazer as compras que ela pediu.",
     },
-
-    # Ônibus 3
     {
         "tipo": "cutscene",
         "imagem": "src/imagens/onibus_3.jpeg",
@@ -377,10 +372,7 @@ cutscene_onibus_mercado = [
 ]
 
 
-# Cutscene da viagem de ônibus até a Cruz do Patrão
-# (ônibus 1 e 2 são compartilhados com o mercado; a chegada tem imagem própria)
 cutscene_onibus_cruz_patrao = [
-    # Ônibus 1
     {
         "tipo": "cutscene",
         "imagem": "src/imagens/onibus_1.jpeg",
@@ -391,8 +383,6 @@ cutscene_onibus_cruz_patrao = [
         "imagem": "src/imagens/onibus_1.jpeg",
         "texto": "Será que a vovó foi passear perto do mar?",
     },
-
-    # Ônibus 2
     {
         "tipo": "cutscene",
         "imagem": "src/imagens/onibus_2.jpeg",
@@ -403,8 +393,6 @@ cutscene_onibus_cruz_patrao = [
         "imagem": "src/imagens/onibus_2.jpeg",
         "texto": "Ela sempre gostou de ver o mar. Vou procurar por lá.",
     },
-
-    # Chegada à Cruz do Patrão
     {
         "tipo": "cutscene",
         "imagem": "src/imagens/onibus_cruz_patrao.jpeg",
@@ -418,7 +406,6 @@ cutscene_onibus_cruz_patrao = [
 ]
 
 
-# Cenários do jogo
 cenarios = {
     "casa": {
         "imagem": "src/imagens/casa.png",
@@ -429,7 +416,6 @@ cenarios = {
         "interacoes": interacoes,
 
         "saidas": [
-            # Porta com tapete: passagem para a rua, após obter os itens
             {
                 "area": retangulo(438, 810, 543, 896),
                 "destino": "rua",
@@ -440,8 +426,6 @@ cenarios = {
                 ],
                 "spawn": (290, 760),
             },
-
-            # Porta de madeira: passagem para o quarto da avó
             {
                 "area": retangulo(680, 430, 790, 520),
                 "destino": "quarto_avo",
@@ -495,21 +479,17 @@ cenarios = {
         "coletaveis": [],
         "interacoes": [],
         "saidas": [],
-
-        # Toca quando o jogador escolhe esse destino no mapa
         "cutscene_chegada": cutscene_onibus_mercado,
     },
 
     "cruz_patrao": {
         "imagem": "src/imagens/Praça Costeira com Monumento e Barcos.png",
         "spawn": (600, 760),
-        "paredes": paredes_limites_destinos,
+        "paredes": paredes_cruz_patrao,
         "sobreposicao": [],
         "coletaveis": [],
         "interacoes": [],
         "saidas": [],
-
-        # Toca quando o jogador escolhe esse destino no mapa
         "cutscene_chegada": cutscene_onibus_cruz_patrao,
     },
 

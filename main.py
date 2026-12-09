@@ -1,10 +1,13 @@
+
 import pygame
 from sys import exit
+from pathlib import Path
 
 from classes.coletavel import Coletavel
 from player import Player
 from cenas import cenarios, personagens, descricoes_itens
 from settings import WIDTH, HEIGHT
+from cruz_do_patrao.fantasmas import Fantasma
 
 
 pygame.init()
@@ -14,8 +17,6 @@ pygame.display.set_caption("Pelas Ruas Que Andei")
 
 relogio = pygame.time.Clock()
 
-# True  = a viagem de ônibus toca toda vez que o jogador escolhe o destino
-# False = toca só na primeira vez que o jogador chega nesse lugar
 REPETIR_VIAGEM = True
 
 
@@ -38,6 +39,47 @@ for nome, info in cenarios.items():
     )
 
 
+# Imagens da Cruz do Patrão
+caminho_cruz = Path("cruz_do_patrao/imagens")
+
+fundo_cruz_noite = pygame.transform.scale(
+    pygame.image.load(
+        str(caminho_cruz / "Cruz_noite.png")
+    ).convert(),
+    (WIDTH, HEIGHT),
+)
+
+fundo_cruz_dia = pygame.transform.scale(
+    pygame.image.load(
+        str(caminho_cruz / "Cruz_dia.png")
+    ).convert(),
+    (WIDTH, HEIGHT),
+)
+
+monumento_cruz_noite = pygame.transform.scale(
+    pygame.image.load(
+        str(caminho_cruz / "Monumento_Cruz.png")
+    ).convert_alpha(),
+    (WIDTH, HEIGHT),
+)
+
+monumento_cruz_dia = pygame.transform.scale(
+    pygame.image.load(
+        str(caminho_cruz / "Monumento_Cruz_dia.png")
+    ).convert_alpha(),
+    (720, 550),
+)
+
+monumento_dia_rect = monumento_cruz_dia.get_rect(
+    topleft=(240, 50)
+)
+
+fonte_cruz = pygame.font.Font(
+    "src/fontes/PixelifySans.ttf",
+    30,
+)
+
+
 caixa_dialogo = pygame.image.load(
     "src/imagens/caixa_dialogo.png"
 ).convert_alpha()
@@ -54,25 +96,37 @@ escala_mapa = min(
     WIDTH / imagem_mapa.get_width(),
     HEIGHT / imagem_mapa.get_height(),
 )
+
 tamanho_mapa = (
     round(imagem_mapa.get_width() * escala_mapa),
     round(imagem_mapa.get_height() * escala_mapa),
 )
-mapa_ui = pygame.transform.scale(imagem_mapa, tamanho_mapa)
-mapa_rect = mapa_ui.get_rect(center=(WIDTH // 2, HEIGHT // 2))
+
+mapa_ui = pygame.transform.scale(
+    imagem_mapa, tamanho_mapa
+)
+
+mapa_rect = mapa_ui.get_rect(
+    center=(WIDTH // 2, HEIGHT // 2)
+)
+
 fonte_comandos_mapa = pygame.font.Font(
     "src/fontes/PixelifySans.ttf",
     16,
 )
 
+
 imagens_cutscene = {}
 
 for info in cenarios.values():
-    # Começa pelas cutscenes de chegada (ex.: ônibus até o mercado)
-    passos_cutscene = list(info.get("cutscene_chegada", []))
+    passos_cutscene = list(
+        info.get("cutscene_chegada", [])
+    )
 
     for interacao in info.get("interacoes", []):
-        passos_cutscene.extend(interacao.get("passos", []))
+        passos_cutscene.extend(
+            interacao.get("passos", [])
+        )
 
     for item in info["coletaveis"]:
         passos_cutscene.extend(item.passos)
@@ -82,70 +136,75 @@ for info in cenarios.values():
 
         if caminho and caminho not in imagens_cutscene:
             imagem = pygame.image.load(caminho).convert()
+
             imagens_cutscene[caminho] = pygame.transform.scale(
                 imagem,
                 (WIDTH, HEIGHT),
             )
 
-#Sistema de diálogos: arquivos, layout e animações
+
+# Sistema de diálogos
 CAMINHO_PERGAMINHO = "src/imagens/pergaminho.png"
 CAMINHO_FONTE = "src/fontes/PressStart2P-Regular.ttf"
-CAMINHO_FONTE_RESERVA = "src/fontes/PixelifySans.ttf"   
-PERSONAGEM_PADRAO = "protagonista"   
+CAMINHO_FONTE_RESERVA = "src/fontes/PixelifySans.ttf"
 
-VELOCIDADE_ANIMACAO_DIALOGO = 0.15   
-VELOCIDADE_ANIMACAO_POPUP = 0.08     
-DURACAO_MINIMA_POPUP = 115          
+PERSONAGEM_PADRAO = "protagonista"
 
-# Largura (em pixels da tela) de cada imagem
+VELOCIDADE_ANIMACAO_DIALOGO = 0.15
+VELOCIDADE_ANIMACAO_POPUP = 0.08
+DURACAO_MINIMA_POPUP = 115
+
 LARGURA_CAIXA = 1100
 LARGURA_POPUP = 720
 
-# Posições dentro da caixa 
+
 LAYOUT_CAIXA = {
     "retrato_pos": (50, 100),
     "retrato_tamanho": (200, 200),
-    "nome_centro": (402, 69),          
+    "nome_centro": (402, 69),
     "texto_x": 275,
     "texto_y": 106,
     "margem_direita": 45,
     "margem_inferior": 92,
     "altura_linha": 28,
-    "centralizar_texto": False,        
+    "centralizar_texto": False,
     "cor_nome": (251, 228, 192),
     "cor_texto": (60, 35, 25),
     "dica": "PRESSIONE ENTER",
-    "dica_pos": (1010, 246),          
+    "dica_pos": (1010, 246),
     "cor_dica": (125, 69, 52),
 }
 
-# Posições dentro do pergaminho 
+
 LAYOUT_POPUP = {
-    "y_final": 20,                    
+    "y_final": 20,
     "icone_centro": (140, 107),
     "icone_tamanho": (84, 84),
     "linha_x": 205,
     "linha_y": (52, 162),
     "texto_centro_x": 425,
     "texto_largura": 400,
-    "area_y": (35, 179),               
+    "area_y": (35, 179),
     "cor_linha": (110, 55, 20),
     "cor_titulo": (110, 55, 20),
     "cor_nome": (60, 35, 25),
     "cor_descricao": (90, 55, 35),
 }
 
+
 imagens_opcionais = {}
 
 
 def carregar_imagem_opcional(caminho):
-    
+
     if not caminho:
         return None
 
     if caminho not in imagens_opcionais:
         try:
-            imagens_opcionais[caminho] = pygame.image.load(caminho).convert_alpha()
+            imagens_opcionais[caminho] = (
+                pygame.image.load(caminho).convert_alpha()
+            )
         except (pygame.error, OSError):
             imagens_opcionais[caminho] = None
 
@@ -154,13 +213,21 @@ def carregar_imagem_opcional(caminho):
 
 def escalar_para_largura(imagem, largura):
 
-    altura = round(imagem.get_height() * largura / imagem.get_width())
-    return pygame.transform.smoothscale(imagem, (largura, altura))
+    altura = round(
+        imagem.get_height() * largura / imagem.get_width()
+    )
+
+    return pygame.transform.smoothscale(
+        imagem, (largura, altura)
+    )
 
 
 def carregar_fonte(caminho, tamanho, tamanho_reserva):
-    
-    for arquivo, tam in ((caminho, tamanho), (CAMINHO_FONTE_RESERVA, tamanho_reserva)):
+
+    for arquivo, tam in (
+        (caminho, tamanho),
+        (CAMINHO_FONTE_RESERVA, tamanho_reserva),
+    ):
         try:
             return pygame.font.Font(arquivo, tam)
         except (pygame.error, OSError):
@@ -169,31 +236,49 @@ def carregar_fonte(caminho, tamanho, tamanho_reserva):
     return pygame.font.Font(None, tamanho_reserva)
 
 
-# Caixa de diálogo: reduz a imagem que foi carregada lá em cima
-caixa_dialogo = escalar_para_largura(caixa_dialogo, LARGURA_CAIXA)
+# Caixa de diálogo
+caixa_dialogo = escalar_para_largura(
+    caixa_dialogo, LARGURA_CAIXA
+)
+
 
 # Pergaminho de item
-pergaminho_coleta = carregar_imagem_opcional(CAMINHO_PERGAMINHO)
+pergaminho_coleta = carregar_imagem_opcional(
+    CAMINHO_PERGAMINHO
+)
 
 if pergaminho_coleta is not None:
-    pergaminho_coleta = escalar_para_largura(pergaminho_coleta, LARGURA_POPUP)
-else:
-    pergaminho_coleta = pygame.Surface((LARGURA_POPUP, 209), pygame.SRCALPHA)
-    pygame.draw.rect(
-        pergaminho_coleta, (251, 228, 192),
-        pergaminho_coleta.get_rect(), border_radius=24,
+    pergaminho_coleta = escalar_para_largura(
+        pergaminho_coleta, LARGURA_POPUP
     )
-    pygame.draw.rect(
-        pergaminho_coleta, (120, 80, 30),
-        pergaminho_coleta.get_rect(), width=6, border_radius=24,
+else:
+    pergaminho_coleta = pygame.Surface(
+        (LARGURA_POPUP, 209),
+        pygame.SRCALPHA,
     )
 
-# Área do texto da caixa 
+    pygame.draw.rect(
+        pergaminho_coleta,
+        (251, 228, 192),
+        pergaminho_coleta.get_rect(),
+        border_radius=24,
+    )
+
+    pygame.draw.rect(
+        pergaminho_coleta,
+        (120, 80, 30),
+        pergaminho_coleta.get_rect(),
+        width=6,
+        border_radius=24,
+    )
+
+
 LARGURA_TEXTO_CAIXA = (
     caixa_dialogo.get_width()
     - LAYOUT_CAIXA["texto_x"]
     - LAYOUT_CAIXA["margem_direita"]
 )
+
 LINHAS_TEXTO_CAIXA = max(
     1,
     (
@@ -209,17 +294,20 @@ for info in cenarios.values():
     for item in info["coletaveis"]:
         item.carregar_sprite()
 
+
 sprites_inventario = {}
 
 for info in cenarios.values():
     for item in info["coletaveis"]:
         sprites_inventario[item.item_id] = item.sprite
 
+
 # Personagem
 jogador = Player(850, 640)
 
 
 def posicionar_jogador(jogador, nome_cena, spawn=None):
+
     if spawn is None:
         spawn = cenarios[nome_cena]["spawn"]
 
@@ -238,30 +326,51 @@ texto_dialogo = ""
 dialogos_pendentes = []
 passos_ativos = []
 imagem_cutscene_atual = None
-fonte_item = pygame.font.Font("src/fontes/PixelifySans.ttf", 26)
+
+fonte_item = pygame.font.Font(
+    "src/fontes/PixelifySans.ttf", 26
+)
 
 
-# Lugares cuja cutscene de chegada já foi mostrada
+# Cutscenes já exibidas
 cutscenes_vistas = set()
 
-fonte_item = carregar_fonte(CAMINHO_FONTE, 16, 26)   # substitui a fonte da linha acima
-fonte_nome = carregar_fonte(CAMINHO_FONTE, 16, 26)
-fonte_dica = carregar_fonte(CAMINHO_FONTE, 8, 16)
-fonte_popup_titulo = carregar_fonte(CAMINHO_FONTE, 8, 16)
-fonte_popup_nome = carregar_fonte(CAMINHO_FONTE, 16, 30)
-fonte_popup_texto = carregar_fonte(CAMINHO_FONTE, 8, 16)
+
+fonte_item = carregar_fonte(
+    CAMINHO_FONTE, 16, 26
+)
+
+fonte_nome = carregar_fonte(
+    CAMINHO_FONTE, 16, 26
+)
+
+fonte_dica = carregar_fonte(
+    CAMINHO_FONTE, 8, 16
+)
+
+fonte_popup_titulo = carregar_fonte(
+    CAMINHO_FONTE, 8, 16
+)
+
+fonte_popup_nome = carregar_fonte(
+    CAMINHO_FONTE, 16, 30
+)
+
+fonte_popup_texto = carregar_fonte(
+    CAMINHO_FONTE, 8, 16
+)
+
 
 # Estado das animações
-progresso_dialogo = 0.0     
-ultima_fala = None          
+progresso_dialogo = 0.0
+ultima_fala = None
 inventario_anterior = set()
-popup_item_id = None        
+popup_item_id = None
 popup_frames = 0
-progresso_popup = 0.0  
+progresso_popup = 0.0
 
 
-
-# Nomes dos itens para mostrar no inventário
+# Nomes dos itens
 nomes_itens = {
     item.item_id: item.nome
     for info in cenarios.values()
@@ -280,11 +389,13 @@ botao_jogar = pygame.Rect(444, 394, 310, 124)
 botao_sair = pygame.Rect(443, 537, 312, 122)
 botao_creditos = pygame.Rect(953, 777, 199, 78)
 
+
 SLOTS_INVENTARIO = [
     (120, 90), (300, 90), (480, 90),
     (120, 250), (300, 250), (480, 250),
     (120, 420), (300, 420), (480, 420),
 ]
+
 
 DESTINOS_MAPA = [
     {
@@ -309,6 +420,7 @@ DESTINOS_MAPA = [
     },
 ]
 
+
 CENAS_COM_MAPA_ATALHO = {
     "rua",
     "mercado_sao_jose",
@@ -317,8 +429,63 @@ CENAS_COM_MAPA_ATALHO = {
 }
 
 
+# Estado da fase da Cruz do Patrão
+fantasmas_cruz = []
+
+tempo_cruz_inicio = None
+tempo_cruz_restante = 60
+TEMPO_FASE_CRUZ = 60
+
+cruz_ativa = False
+cruz_vitoria = False
+cruz_game_over = False
+cruz_saida_alcancada = False
+
+cruz_saida = pygame.Rect(540, 830, 120, 50)
+
+
+def iniciar_fase_cruz():
+
+    global fantasmas_cruz
+    global tempo_cruz_inicio
+    global tempo_cruz_restante
+    global cruz_ativa
+    global cruz_vitoria
+    global cruz_game_over
+    global cruz_saida_alcancada
+
+    fantasmas_cruz = [
+        Fantasma(230, 430, "branco"),
+        Fantasma(250, 720, "branco"),
+        Fantasma(400, 250, "branco"),
+
+        Fantasma(750, 380, "roxo"),
+        Fantasma(800, 720, "roxo"),
+        Fantasma(1050, 400, "roxo"),
+
+        Fantasma(600, 720, "azul"),
+        Fantasma(450, 360, "azul"),
+        Fantasma(60, 550, "azul"),
+
+        Fantasma(900, 430, "rosa"),
+        Fantasma(600, 350, "rosa"),
+        Fantasma(950, 780, "rosa"),
+    ]
+
+    jogador.lives = 3
+    jogador.invulnerable_until = 0
+
+    tempo_cruz_inicio = None
+    tempo_cruz_restante = TEMPO_FASE_CRUZ
+
+    cruz_ativa = False
+    cruz_vitoria = False
+    cruz_game_over = False
+    cruz_saida_alcancada = False
+
+
 def trocar_cena(nome_cena, spawn=None):
-    
+
     global cena
     global saida_bloqueada
     global inventario_aberto
@@ -330,14 +497,23 @@ def trocar_cena(nome_cena, spawn=None):
     global imagem_cutscene_atual
 
     if nome_cena not in cenarios:
-        raise KeyError(f"Cenário desconhecido: {nome_cena}")
+        raise KeyError(
+            f"Cenário desconhecido: {nome_cena}"
+        )
 
     cena = nome_cena
-    posicionar_jogador(jogador, nome_cena, spawn)
+
+    posicionar_jogador(
+        jogador,
+        nome_cena,
+        spawn,
+    )
+
     saida_bloqueada = None
     inventario_aberto = False
     dialogo_aberto = False
     mapa_aberto = False
+
     texto_dialogo = ""
     dialogos_pendentes = []
     passos_ativos = []
@@ -348,42 +524,65 @@ def trocar_cena(nome_cena, spawn=None):
             saida_bloqueada = saida
             break
 
+    if nome_cena == "cruz_patrao":
+        iniciar_fase_cruz()
+
 
 def viajar_pelo_mapa(nome_cena):
+
     global passos_ativos
     global texto_dialogo
     global dialogo_aberto
     global imagem_cutscene_atual
 
-    # Troca primeiro, porque trocar_cena zera os passos ativos
     trocar_cena(nome_cena)
 
-    chegada = cenarios[nome_cena].get("cutscene_chegada")
+    chegada = cenarios[nome_cena].get(
+        "cutscene_chegada"
+    )
 
-    # Toca a cutscene toda vez (REPETIR_VIAGEM = True)
-    # ou só na primeira vez que o jogador chega nesse lugar
-    if chegada and (REPETIR_VIAGEM or nome_cena not in cutscenes_vistas):
+    if chegada and (
+        REPETIR_VIAGEM
+        or nome_cena not in cutscenes_vistas
+    ):
         cutscenes_vistas.add(nome_cena)
+
         passos_ativos = list(chegada)
-        passos_ativos, texto_dialogo, dialogo_aberto, imagem_cutscene_atual = (
-            preparar_proximo_passo(passos_ativos, jogador)
+
+        (
+            passos_ativos,
+            texto_dialogo,
+            dialogo_aberto,
+            imagem_cutscene_atual,
+        ) = preparar_proximo_passo(
+            passos_ativos,
+            jogador,
         )
 
 
 def destino_mapa_no_ponto(posicao):
+
     if not mapa_rect.collidepoint(posicao):
         return None
 
     coordenada_mapa = (
-        int((posicao[0] - mapa_rect.left) / escala_mapa),
-        int((posicao[1] - mapa_rect.top) / escala_mapa),
+        int(
+            (posicao[0] - mapa_rect.left)
+            / escala_mapa
+        ),
+        int(
+            (posicao[1] - mapa_rect.top)
+            / escala_mapa
+        ),
     )
 
     return next(
         (
             destino
             for destino in DESTINOS_MAPA
-            if destino["area"].collidepoint(coordenada_mapa)
+            if destino["area"].collidepoint(
+                coordenada_mapa
+            )
         ),
         None,
     )
@@ -405,7 +604,9 @@ def interagir(jogador, interacoes, coletaveis):
         for coletavel in coletaveis
         if (
             coletavel.coletavel_no_chao
-            and not jogador.possui_item(coletavel.item_id)
+            and not jogador.possui_item(
+                coletavel.item_id
+            )
         )
     )
 
@@ -414,16 +615,24 @@ def interagir(jogador, interacoes, coletaveis):
         if jogador.rect.colliderect(area_objeto):
 
             diferenca_x = (
-                jogador.rect.centerx - area_objeto.centerx
+                jogador.rect.centerx
+                - area_objeto.centerx
             )
 
             diferenca_y = (
-                jogador.rect.centery - area_objeto.centery
+                jogador.rect.centery
+                - area_objeto.centery
             )
 
-            distancia = diferenca_x ** 2 + diferenca_y ** 2
+            distancia = (
+                diferenca_x ** 2
+                + diferenca_y ** 2
+            )
 
-            if distancia_min is None or distancia < distancia_min:
+            if (
+                distancia_min is None
+                or distancia < distancia_min
+            ):
                 distancia_min = distancia
                 mais_proximo = alvo
 
@@ -431,7 +640,11 @@ def interagir(jogador, interacoes, coletaveis):
 
 
 # Verifica se o jogador pode mudar de cenário
-def verificar_saida(jogador, info, saida_bloqueada):
+def verificar_saida(
+    jogador,
+    info,
+    saida_bloqueada,
+):
 
     for saida in info.get("saidas", []):
 
@@ -440,7 +653,9 @@ def verificar_saida(jogador, info, saida_bloqueada):
 
         if jogador.rect.colliderect(saida["area"]):
 
-            requisitos = saida.get("requisitos", [])
+            requisitos = saida.get(
+                "requisitos", []
+            )
 
             faltando = [
                 item
@@ -449,9 +664,13 @@ def verificar_saida(jogador, info, saida_bloqueada):
             ]
 
             if faltando:
-                texto = saida.get("mensagem_requisitos")
+
+                texto = saida.get(
+                    "mensagem_requisitos"
+                )
 
                 if not texto:
+
                     nomes_faltando = [
                         nomes_itens.get(item, item)
                         for item in faltando
@@ -467,42 +686,77 @@ def verificar_saida(jogador, info, saida_bloqueada):
             destino = saida["destino"]
 
             if destino in cenarios:
-                return destino, None, saida.get("spawn")
+                return (
+                    destino,
+                    None,
+                    saida.get("spawn"),
+                )
 
     return None, None, None
 
+
 def preparar_proximo_passo(passos, jogador):
+
     while passos:
+
         passo = passos.pop(0)
 
         if passo["tipo"] == "recompensa":
-            jogador.adicionar_item(passo["item"])
+
+            jogador.adicionar_item(
+                passo["item"]
+            )
+
             return passos, "", False, None
 
         elif passo["tipo"] == "cutscene":
+
             texto = passo.get("texto") or ""
-            return passos, texto, True, passo.get("imagem")
+
+            return (
+                passos,
+                texto,
+                True,
+                passo.get("imagem"),
+            )
 
         else:
-            return passos, passo["texto"], True, None
+
+            return (
+                passos,
+                passo["texto"],
+                True,
+                None,
+            )
 
     return [], "", False, None
 
 
 def paginar_dialogo(texto):
+
     largura_maxima = LARGURA_TEXTO_CAIXA
     max_linhas = LINHAS_TEXTO_CAIXA
     linhas = []
 
     for paragrafo in texto.splitlines():
+
         if not paragrafo:
             linhas.append("")
             continue
 
         linha_atual = ""
+
         for palavra in paragrafo.split():
-            candidata = f"{linha_atual} {palavra}".strip()
-            if linha_atual and fonte_item.size(candidata)[0] > largura_maxima:
+
+            candidata = (
+                f"{linha_atual} {palavra}".strip()
+            )
+
+            if (
+                linha_atual
+                and fonte_item.size(candidata)[0]
+                > largura_maxima
+            ):
                 linhas.append(linha_atual)
                 linha_atual = palavra
             else:
@@ -512,35 +766,63 @@ def paginar_dialogo(texto):
             linhas.append(linha_atual)
 
     return [
-        "\n".join(linhas[inicio:inicio + max_linhas])
-        for inicio in range(0, len(linhas), max_linhas)
+        "\n".join(
+            linhas[inicio:inicio + max_linhas]
+        )
+        for inicio in range(
+            0, len(linhas), max_linhas
+        )
     ]
 
 
 def normalizar_fala(fala):
+
     if isinstance(fala, str):
         fala = {"texto": fala}
 
-    chave = fala.get("personagem", PERSONAGEM_PADRAO)
+    chave = fala.get(
+        "personagem",
+        PERSONAGEM_PADRAO,
+    )
+
     cadastro = personagens.get(chave, {})
 
     return {
         "texto": fala.get("texto") or "",
-        "nome": fala["nome"] if "nome" in fala else cadastro.get("nome"),
-        "retrato": fala["retrato"] if "retrato" in fala else cadastro.get("retrato"),
+        "nome": (
+            fala["nome"]
+            if "nome" in fala
+            else cadastro.get("nome")
+        ),
+        "retrato": (
+            fala["retrato"]
+            if "retrato" in fala
+            else cadastro.get("retrato")
+        ),
     }
 
 
 def quebrar_texto(texto, fonte, largura_max):
+
     linhas = []
 
     for paragrafo in texto.split("\n"):
+
         atual = ""
 
         for palavra in paragrafo.split(" "):
-            tentativa = palavra if not atual else atual + " " + palavra
 
-            if not atual or fonte.size(tentativa)[0] <= largura_max:
+            tentativa = (
+                palavra
+                if not atual
+                else atual + " " + palavra
+            )
+
+            if (
+                not atual
+                or fonte.size(tentativa)[0]
+                <= largura_max
+            ):
                 atual = tentativa
             else:
                 linhas.append(atual)
@@ -552,26 +834,44 @@ def quebrar_texto(texto, fonte, largura_max):
 
 
 def desenhar_dialogo(tela, aberto, fala_bruta):
-    global progresso_dialogo, ultima_fala
+
+    global progresso_dialogo
+    global ultima_fala
 
     if popup_item_id is not None:
+
         progresso_dialogo = max(
-            0.0, progresso_dialogo - VELOCIDADE_ANIMACAO_DIALOGO
+            0.0,
+            progresso_dialogo
+            - VELOCIDADE_ANIMACAO_DIALOGO,
         )
+
         return
 
-    # Anima a abertura e o fechamento
     if aberto and fala_bruta:
-        ultima_fala = normalizar_fala(fala_bruta)
-        progresso_dialogo = min(
-            1.0, progresso_dialogo + VELOCIDADE_ANIMACAO_DIALOGO
-        )
-    else:
-        progresso_dialogo = max(
-            0.0, progresso_dialogo - VELOCIDADE_ANIMACAO_DIALOGO
+
+        ultima_fala = normalizar_fala(
+            fala_bruta
         )
 
-    if progresso_dialogo <= 0 or ultima_fala is None:
+        progresso_dialogo = min(
+            1.0,
+            progresso_dialogo
+            + VELOCIDADE_ANIMACAO_DIALOGO,
+        )
+
+    else:
+
+        progresso_dialogo = max(
+            0.0,
+            progresso_dialogo
+            - VELOCIDADE_ANIMACAO_DIALOGO,
+        )
+
+    if (
+        progresso_dialogo <= 0
+        or ultima_fala is None
+    ):
         return
 
     fala = ultima_fala
@@ -580,77 +880,159 @@ def desenhar_dialogo(tela, aberto, fala_bruta):
     superficie = caixa_dialogo.copy()
     largura, altura = superficie.get_size()
 
-    # Retrato (opcional)
-    retrato = carregar_imagem_opcional(fala["retrato"])
+    retrato = carregar_imagem_opcional(
+        fala["retrato"]
+    )
 
     if retrato is not None:
+
         area_w, area_h = layout["retrato_tamanho"]
+
         escala = min(
             area_w / retrato.get_width(),
             area_h / retrato.get_height(),
         )
+
         retrato = pygame.transform.smoothscale(
             retrato,
             (
-                max(1, int(retrato.get_width() * escala)),
-                max(1, int(retrato.get_height() * escala)),
+                max(
+                    1,
+                    int(retrato.get_width() * escala),
+                ),
+                max(
+                    1,
+                    int(retrato.get_height() * escala),
+                ),
             ),
         )
 
         pos_x, pos_y = layout["retrato_pos"]
+
         superficie.blit(
             retrato,
             retrato.get_rect(
-                center=(pos_x + area_w // 2, pos_y + area_h // 2)
+                center=(
+                    pos_x + area_w // 2,
+                    pos_y + area_h // 2,
+                )
             ),
         )
 
-    # Nome, centralizado na aba
     if fala["nome"]:
-        nome = fonte_nome.render(fala["nome"], False, layout["cor_nome"])
-        superficie.blit(nome, nome.get_rect(center=layout["nome_centro"]))
 
-    # Texto com quebra automática de linha
+        nome = fonte_nome.render(
+            fala["nome"],
+            False,
+            layout["cor_nome"],
+        )
+
+        superficie.blit(
+            nome,
+            nome.get_rect(
+                center=layout["nome_centro"]
+            ),
+        )
+
     y_texto = layout["texto_y"]
 
     for linha in quebrar_texto(
-        fala["texto"], fonte_item, LARGURA_TEXTO_CAIXA
+        fala["texto"],
+        fonte_item,
+        LARGURA_TEXTO_CAIXA,
     )[:LINHAS_TEXTO_CAIXA]:
-        imagem_linha = fonte_item.render(linha, False, layout["cor_texto"])
+
+        imagem_linha = fonte_item.render(
+            linha,
+            False,
+            layout["cor_texto"],
+        )
+
         x_linha = layout["texto_x"]
 
         if layout["centralizar_texto"]:
-            x_linha += (LARGURA_TEXTO_CAIXA - imagem_linha.get_width()) // 2
 
-        superficie.blit(imagem_linha, (x_linha, y_texto))
+            x_linha += (
+                LARGURA_TEXTO_CAIXA
+                - imagem_linha.get_width()
+            ) // 2
+
+        superficie.blit(
+            imagem_linha,
+            (x_linha, y_texto),
+        )
+
         y_texto += layout["altura_linha"]
 
-    # Dica de como avançar
     if layout["dica"]:
-        dica = fonte_dica.render(layout["dica"], False, layout["cor_dica"])
-        superficie.blit(dica, dica.get_rect(midright=layout["dica_pos"]))
 
-    # Posição na tela e animação (cresce de baixo para cima com fade)
-    caixa_rect = superficie.get_rect(midbottom=(WIDTH // 2, HEIGHT - 20))
+        dica = fonte_dica.render(
+            layout["dica"],
+            False,
+            layout["cor_dica"],
+        )
+
+        superficie.blit(
+            dica,
+            dica.get_rect(
+                midright=layout["dica_pos"]
+            ),
+        )
+
+    caixa_rect = superficie.get_rect(
+        midbottom=(WIDTH // 2, HEIGHT - 20)
+    )
 
     if progresso_dialogo < 1.0:
+
         reduzida = pygame.transform.smoothscale(
             superficie,
-            (largura, max(1, int(altura * progresso_dialogo))),
+            (
+                largura,
+                max(
+                    1,
+                    int(altura * progresso_dialogo),
+                ),
+            ),
         )
-        reduzida.set_alpha(int(255 * progresso_dialogo))
-        tela.blit(reduzida, reduzida.get_rect(midbottom=caixa_rect.midbottom))
+
+        reduzida.set_alpha(
+            int(255 * progresso_dialogo)
+        )
+
+        tela.blit(
+            reduzida,
+            reduzida.get_rect(
+                midbottom=caixa_rect.midbottom
+            ),
+        )
+
     else:
-        tela.blit(superficie, caixa_rect)
+
+        tela.blit(
+            superficie,
+            caixa_rect,
+        )
 
 
 def atualizar_popup_item():
-    global inventario_anterior, popup_item_id, popup_frames, progresso_popup
 
-    novos = jogador.inventario - inventario_anterior
-    inventario_anterior = set(jogador.inventario)
+    global inventario_anterior
+    global popup_item_id
+    global popup_frames
+    global progresso_popup
+
+    novos = (
+        jogador.inventario
+        - inventario_anterior
+    )
+
+    inventario_anterior = set(
+        jogador.inventario
+    )
 
     if novos:
+
         popup_item_id = sorted(novos)[0]
         popup_frames = 0
 
@@ -660,97 +1042,356 @@ def atualizar_popup_item():
     popup_frames += 1
 
     if popup_frames < DURACAO_MINIMA_POPUP:
-        progresso_popup = min(1.0, progresso_popup + VELOCIDADE_ANIMACAO_POPUP)
+
+        progresso_popup = min(
+            1.0,
+            progresso_popup
+            + VELOCIDADE_ANIMACAO_POPUP,
+        )
+
     else:
-        progresso_popup = max(0.0, progresso_popup - VELOCIDADE_ANIMACAO_POPUP)
+
+        progresso_popup = max(
+            0.0,
+            progresso_popup
+            - VELOCIDADE_ANIMACAO_POPUP,
+        )
 
         if progresso_popup <= 0:
             popup_item_id = None
 
 
 def desenhar_popup_item(tela):
-    if popup_item_id is None or progresso_popup <= 0:
+
+    if (
+        popup_item_id is None
+        or progresso_popup <= 0
+    ):
         return
 
     layout = LAYOUT_POPUP
     superficie = pergaminho_coleta.copy()
     altura = superficie.get_height()
 
-    # Ícone do item
-    sprite = sprites_inventario.get(popup_item_id)
+    sprite = sprites_inventario.get(
+        popup_item_id
+    )
 
     if sprite is not None:
+
         area_w, area_h = layout["icone_tamanho"]
-        fator = min(area_w / sprite.get_width(), area_h / sprite.get_height())
+
+        fator = min(
+            area_w / sprite.get_width(),
+            area_h / sprite.get_height(),
+        )
+
         icone = pygame.transform.scale(
             sprite,
             (
-                max(1, round(sprite.get_width() * fator)),
-                max(1, round(sprite.get_height() * fator)),
+                max(
+                    1,
+                    round(sprite.get_width() * fator),
+                ),
+                max(
+                    1,
+                    round(sprite.get_height() * fator),
+                ),
             ),
         )
-        superficie.blit(icone, icone.get_rect(center=layout["icone_centro"]))
 
-    # Linha divisória
+        superficie.blit(
+            icone,
+            icone.get_rect(
+                center=layout["icone_centro"]
+            ),
+        )
+
     pygame.draw.line(
         superficie,
         layout["cor_linha"],
-        (layout["linha_x"], layout["linha_y"][0]),
-        (layout["linha_x"], layout["linha_y"][1]),
+        (
+            layout["linha_x"],
+            layout["linha_y"][0],
+        ),
+        (
+            layout["linha_x"],
+            layout["linha_y"][1],
+        ),
         2,
     )
 
-    # Textos centralizados: título, nome do item e descrição
-    nome = nomes_itens.get(popup_item_id, popup_item_id)
-    descricao = descricoes_itens.get(popup_item_id, "")
+    nome = nomes_itens.get(
+        popup_item_id,
+        popup_item_id,
+    )
+
+    descricao = descricoes_itens.get(
+        popup_item_id,
+        "",
+    )
+
     largura_texto = layout["texto_largura"]
 
     fonte_do_nome = fonte_popup_nome
 
-    if fonte_popup_nome.size(nome)[0] > largura_texto:
+    if (
+        fonte_popup_nome.size(nome)[0]
+        > largura_texto
+    ):
         fonte_do_nome = fonte_popup_texto
 
     blocos = [
-        (fonte_popup_titulo.render("ITEM COLETADO", False, layout["cor_titulo"]), 14),
-        (fonte_do_nome.render(nome, False, layout["cor_nome"]), 12),
+        (
+            fonte_popup_titulo.render(
+                "ITEM COLETADO",
+                False,
+                layout["cor_titulo"],
+            ),
+            14,
+        ),
+        (
+            fonte_do_nome.render(
+                nome,
+                False,
+                layout["cor_nome"],
+            ),
+            12,
+        ),
     ]
 
     if descricao:
-        for linha in quebrar_texto(descricao, fonte_popup_texto, largura_texto):
+
+        for linha in quebrar_texto(
+            descricao,
+            fonte_popup_texto,
+            largura_texto,
+        ):
+
             blocos.append(
-                (fonte_popup_texto.render(linha, False, layout["cor_descricao"]), 6)
+                (
+                    fonte_popup_texto.render(
+                        linha,
+                        False,
+                        layout["cor_descricao"],
+                    ),
+                    6,
+                )
             )
 
-    total = sum(img.get_height() + espaco for img, espaco in blocos) - blocos[-1][1]
-    y = (layout["area_y"][0] + layout["area_y"][1] - total) // 2
-
-    for indice, (imagem_texto, espaco) in enumerate(blocos):
-        retangulo_texto = imagem_texto.get_rect(
-            midtop=(layout["texto_centro_x"], y)
+    total = (
+        sum(
+            img.get_height() + espaco
+            for img, espaco in blocos
         )
-        superficie.blit(imagem_texto, retangulo_texto)
+        - blocos[-1][1]
+    )
+
+    y = (
+        layout["area_y"][0]
+        + layout["area_y"][1]
+        - total
+    ) // 2
+
+    for indice, (imagem_texto, espaco) in enumerate(
+        blocos
+    ):
+
+        retangulo_texto = imagem_texto.get_rect(
+            midtop=(
+                layout["texto_centro_x"],
+                y,
+            )
+        )
+
+        superficie.blit(
+            imagem_texto,
+            retangulo_texto,
+        )
 
         if indice == 0:
-            # Losangos decorativos do título
-            for lado_x in (retangulo_texto.left - 14, retangulo_texto.right + 14):
+
+            for lado_x in (
+                retangulo_texto.left - 14,
+                retangulo_texto.right + 14,
+            ):
+
                 cy = retangulo_texto.centery
+
                 pygame.draw.polygon(
                     superficie,
                     layout["cor_titulo"],
-                    [(lado_x, cy - 5), (lado_x + 5, cy), (lado_x, cy + 5), (lado_x - 5, cy)],
+                    [
+                        (lado_x, cy - 5),
+                        (lado_x + 5, cy),
+                        (lado_x, cy + 5),
+                        (lado_x - 5, cy),
+                    ],
                 )
 
         y += imagem_texto.get_height() + espaco
 
-    #Animação que desce do topo com fade
-    suave = progresso_popup * progresso_popup * (3 - 2 * progresso_popup)
+    suave = (
+        progresso_popup
+        * progresso_popup
+        * (3 - 2 * progresso_popup)
+    )
+
     y_final = layout["y_final"]
-    y_tela = y_final - round((altura + y_final) * (1 - suave))
 
-    superficie.set_alpha(int(255 * progresso_popup))
-    tela.blit(superficie, superficie.get_rect(midtop=(WIDTH // 2, y_tela)))
+    y_tela = y_final - round(
+        (altura + y_final) * (1 - suave)
+    )
 
-#Loop principal do jogo
+    superficie.set_alpha(
+        int(255 * progresso_popup)
+    )
+
+    tela.blit(
+        superficie,
+        superficie.get_rect(
+            midtop=(WIDTH // 2, y_tela)
+        ),
+    )
+
+
+# Atualiza a fase da Cruz do Patrão
+def atualizar_fase_cruz():
+
+    global tempo_cruz_inicio
+    global tempo_cruz_restante
+    global cruz_ativa
+    global cruz_vitoria
+    global cruz_game_over
+
+    if cena != "cruz_patrao":
+        return
+
+    # O cronômetro só começa depois da cutscene de chegada
+    if (
+        tempo_cruz_inicio is None
+        and not dialogo_aberto
+        and not passos_ativos
+        and imagem_cutscene_atual is None
+    ):
+
+        tempo_cruz_inicio = pygame.time.get_ticks()
+        cruz_ativa = True
+
+    if (
+        not cruz_ativa
+        or cruz_vitoria
+        or cruz_game_over
+        or tempo_cruz_inicio is None
+    ):
+        return
+
+    tempo_decorrido = (
+        pygame.time.get_ticks()
+        - tempo_cruz_inicio
+    ) // 1000
+
+    tempo_cruz_restante = max(
+        0,
+        TEMPO_FASE_CRUZ - tempo_decorrido,
+    )
+
+    # Os fantasmas ficam parados enquanto uma tela do jogo está aberta
+    if not inventario_aberto and not mapa_aberto:
+
+        for fantasma in fantasmas_cruz:
+
+            fantasma.move(
+                cenarios["cruz_patrao"]["paredes"]
+            )
+
+            if jogador.rect.colliderect(
+                fantasma.rect
+            ):
+                jogador.take_damage()
+
+    if jogador.lives <= 0:
+
+        jogador.lives = 0
+        cruz_game_over = True
+        cruz_ativa = False
+
+    elif tempo_cruz_restante <= 0:
+
+        fantasmas_cruz.clear()
+        cruz_vitoria = True
+        cruz_ativa = False
+
+
+def desenhar_hud_cruz():
+
+    texto_tempo = fonte_cruz.render(
+        f"AMANHECER: {tempo_cruz_restante}s",
+        True,
+        (255, 255, 255),
+    )
+
+    texto_vidas = fonte_cruz.render(
+        f"VIDAS: {max(0, jogador.lives)}",
+        True,
+        (255, 255, 255),
+    )
+
+    janela.blit(
+        texto_tempo,
+        (35, 30),
+    )
+
+    janela.blit(
+        texto_vidas,
+        (35, 70),
+    )
+
+    if cruz_vitoria:
+
+        mensagem = fonte_cruz.render(
+            "FASE CONCLUIDA!",
+            True,
+            (255, 240, 170),
+        )
+
+        janela.blit(
+            mensagem,
+            mensagem.get_rect(
+                center=(WIDTH // 2, 120)
+            ),
+        )
+
+        dica = fonte_comandos_mapa.render(
+            "Vá até a saída ou pressione M para abrir o mapa",
+            True,
+            (255, 255, 255),
+        )
+
+        janela.blit(
+            dica,
+            dica.get_rect(
+                center=(WIDTH // 2, 165)
+            ),
+        )
+
+    elif cruz_game_over:
+
+        mensagem = fonte_cruz.render(
+            "GAME OVER - PRESSIONE R",
+            True,
+            (255, 80, 80),
+        )
+
+        janela.blit(
+            mensagem,
+            mensagem.get_rect(
+                center=(WIDTH // 2, 120)
+            ),
+        )
+
+
+# Loop principal
 game_ativo = True
 
 while game_ativo:
@@ -760,7 +1401,7 @@ while game_ativo:
         if evento.type == pygame.QUIT:
             game_ativo = False
 
-        # Cliques na tela inicial
+        # Cliques na tela
         if evento.type == pygame.MOUSEBUTTONDOWN:
 
             if cena == "inicio":
@@ -778,19 +1419,41 @@ while game_ativo:
                     cena = "creditos"
 
             elif mapa_aberto and evento.button == 1:
-                destino = destino_mapa_no_ponto(evento.pos)
+
+                destino = destino_mapa_no_ponto(
+                    evento.pos
+                )
+
                 if destino:
-                    viajar_pelo_mapa(destino["cena"])
+                    viajar_pelo_mapa(
+                        destino["cena"]
+                    )
 
-            elif inventario_aberto and cena in cenarios and evento.button == 1:
-                painel_x = (WIDTH - painel_inventario.get_width()) // 2
-                painel_y = (HEIGHT - painel_inventario.get_height()) // 2
+            elif (
+                inventario_aberto
+                and cena in cenarios
+                and evento.button == 1
+            ):
 
-                for indice, item_id in enumerate(sorted(jogador.inventario)):
+                painel_x = (
+                    WIDTH
+                    - painel_inventario.get_width()
+                ) // 2
+
+                painel_y = (
+                    HEIGHT
+                    - painel_inventario.get_height()
+                ) // 2
+
+                for indice, item_id in enumerate(
+                    sorted(jogador.inventario)
+                ):
+
                     if indice >= len(SLOTS_INVENTARIO):
                         break
 
                     x, y = SLOTS_INVENTARIO[indice]
+
                     area_slot = pygame.Rect(
                         painel_x + x - 64,
                         painel_y + y - 64,
@@ -798,25 +1461,59 @@ while game_ativo:
                         128,
                     )
 
-                    if area_slot.collidepoint(evento.pos):
-                        item = itens_por_id.get(item_id)
-                        if item and item.texto_releitura:
-                            dialogos_pendentes = paginar_dialogo(
-                                item.texto_releitura
+                    if area_slot.collidepoint(
+                        evento.pos
+                    ):
+
+                        item = itens_por_id.get(
+                            item_id
+                        )
+
+                        if (
+                            item
+                            and item.texto_releitura
+                        ):
+
+                            dialogos_pendentes = (
+                                paginar_dialogo(
+                                    item.texto_releitura
+                                )
                             )
-                            texto_dialogo = dialogos_pendentes.pop(0)
+
+                            texto_dialogo = (
+                                dialogos_pendentes.pop(0)
+                            )
+
                             dialogo_aberto = True
                             inventario_aberto = False
+
                         break
 
-
-        # Eventos de teclado
+        # Teclado
         if evento.type == pygame.KEYDOWN:
 
-            if mapa_aberto:
+            # Reinicia a fase se perder todas as vidas
+            if (
+                cena == "cruz_patrao"
+                and evento.key == pygame.K_r
+                and cruz_game_over
+            ):
+
+                iniciar_fase_cruz()
+
+                posicionar_jogador(
+                    jogador,
+                    "cruz_patrao",
+                )
+
+            elif mapa_aberto:
+
                 if evento.key == pygame.K_ESCAPE:
+
                     mapa_aberto = False
+
                 else:
+
                     destino = next(
                         (
                             destino
@@ -825,8 +1522,11 @@ while game_ativo:
                         ),
                         None,
                     )
+
                     if destino:
-                        viajar_pelo_mapa(destino["cena"])
+                        viajar_pelo_mapa(
+                            destino["cena"]
+                        )
 
             elif (
                 evento.key == pygame.K_m
@@ -834,6 +1534,7 @@ while game_ativo:
                 and not inventario_aberto
                 and not dialogo_aberto
             ):
+
                 mapa_aberto = True
 
             # Abre ou fecha o inventário
@@ -841,58 +1542,84 @@ while game_ativo:
                 evento.key == pygame.K_TAB
                 and cena in cenarios
                 and not dialogo_aberto
+                and not cruz_game_over
             ):
 
-                inventario_aberto = not inventario_aberto
+                inventario_aberto = (
+                    not inventario_aberto
+                )
 
-            # ENTER avança as falas e fecha a conversa na última
+            # ENTER avança os diálogos
             elif (
-                evento.key in (pygame.K_RETURN, pygame.K_KP_ENTER)
+                evento.key in (
+                    pygame.K_RETURN,
+                    pygame.K_KP_ENTER,
+                )
                 and cena in cenarios
                 and not inventario_aberto
                 and dialogo_aberto
             ):
 
                 if passos_ativos:
-                    passos_ativos, texto_dialogo, dialogo_aberto, imagem_cutscene_atual = (
-                        preparar_proximo_passo(passos_ativos, jogador)
+
+                    (
+                        passos_ativos,
+                        texto_dialogo,
+                        dialogo_aberto,
+                        imagem_cutscene_atual,
+                    ) = preparar_proximo_passo(
+                        passos_ativos,
+                        jogador,
                     )
 
                 elif dialogos_pendentes:
-                    texto_dialogo = dialogos_pendentes.pop(0)
+
+                    texto_dialogo = (
+                        dialogos_pendentes.pop(0)
+                    )
 
                 else:
+
                     dialogo_aberto = False
+                    imagem_cutscene_atual = None
 
-
-            # Interações com a tecla E
+            # Interações com E
             elif (
                 evento.key == pygame.K_e
                 and cena in cenarios
                 and not inventario_aberto
+                and not cruz_game_over
             ):
 
-
                 if passos_ativos:
-                    passos_ativos, texto_dialogo, dialogo_aberto, imagem_cutscene_atual = (
-                        preparar_proximo_passo(passos_ativos, jogador)
+
+                    (
+                        passos_ativos,
+                        texto_dialogo,
+                        dialogo_aberto,
+                        imagem_cutscene_atual,
+                    ) = preparar_proximo_passo(
+                        passos_ativos,
+                        jogador,
                     )
 
                 elif dialogo_aberto:
+
                     if dialogos_pendentes:
-                        texto_dialogo = dialogos_pendentes.pop(0)
+
+                        texto_dialogo = (
+                            dialogos_pendentes.pop(0)
+                        )
+
                     else:
+
                         dialogo_aberto = False
                         imagem_cutscene_atual = None
 
-
-                if dialogo_aberto:
-                    pass
                 else:
 
                     info = cenarios[cena]
 
-                    #Primeiro da check nas saídas
                     destino, mensagem, spawn = verificar_saida(
                         jogador,
                         info,
@@ -900,7 +1627,11 @@ while game_ativo:
                     )
 
                     if destino:
-                        trocar_cena(destino, spawn)
+
+                        trocar_cena(
+                            destino,
+                            spawn,
+                        )
 
                     elif mensagem:
 
@@ -909,7 +1640,6 @@ while game_ativo:
 
                     else:
 
-                        #Procura objetos para interagir
                         alvo = interagir(
                             jogador,
                             info["interacoes"],
@@ -917,57 +1647,101 @@ while game_ativo:
                         )
 
                         if isinstance(alvo, Coletavel):
-                            if alvo.passos and not jogador.possui_item(alvo.item_id):
-                                passos_ativos = list(alvo.passos)
-                                passos_ativos, texto_dialogo, dialogo_aberto, imagem_cutscene_atual = (
-                                    preparar_proximo_passo(
-                                        passos_ativos,
-                                        jogador,
-                                    )
+
+                            if (
+                                alvo.passos
+                                and not jogador.possui_item(
+                                    alvo.item_id
                                 )
+                            ):
+
+                                passos_ativos = list(
+                                    alvo.passos
+                                )
+
+                                (
+                                    passos_ativos,
+                                    texto_dialogo,
+                                    dialogo_aberto,
+                                    imagem_cutscene_atual,
+                                ) = preparar_proximo_passo(
+                                    passos_ativos,
+                                    jogador,
+                                )
+
                             else:
+
                                 alvo.interagir(jogador)
 
                         elif alvo:
+
                             if alvo.get("acao") == "mapa":
+
                                 mapa_aberto = True
 
                             elif alvo.get("acao") == "sequencia":
+
                                 item_id = alvo["item"]
 
                                 if jogador.possui_item(item_id):
-                                    dialogos_pendentes = list(alvo["texto_repetido"])
-                                    texto_dialogo = dialogos_pendentes.pop(0)
+
+                                    dialogos_pendentes = list(
+                                        alvo["texto_repetido"]
+                                    )
+
+                                    texto_dialogo = (
+                                        dialogos_pendentes.pop(0)
+                                    )
+
                                     dialogo_aberto = True
+
                                 else:
-                                    passos_ativos = list(alvo["passos"])
-                                    passos_ativos, texto_dialogo, dialogo_aberto, imagem_cutscene_atual = (
-                                        preparar_proximo_passo(
-                                            passos_ativos,
-                                            jogador,
-                                        )
+
+                                    passos_ativos = list(
+                                        alvo["passos"]
+                                    )
+
+                                    (
+                                        passos_ativos,
+                                        texto_dialogo,
+                                        dialogo_aberto,
+                                        imagem_cutscene_atual,
+                                    ) = preparar_proximo_passo(
+                                        passos_ativos,
+                                        jogador,
                                     )
 
                             else:
+
                                 texto_dialogo = alvo["texto"]
                                 dialogo_aberto = True
 
-
-    #Desenha a tela inicial
+    # Tela inicial
     if cena == "inicio":
 
-        janela.blit(tela_inicial, (0, 0))
+        janela.blit(
+            tela_inicial,
+            (0, 0),
+        )
 
-
-    # Desenha os cenários
+    # Cenários
     elif cena in cenarios:
 
         info = cenarios[cena]
 
+        atualizar_fase_cruz()
+
         teclas = pygame.key.get_pressed()
 
-        # Movimentação do personagem
-        if not inventario_aberto and not dialogo_aberto and not mapa_aberto:
+        # Movimentação
+        pode_mover = (
+            not inventario_aberto
+            and not dialogo_aberto
+            and not mapa_aberto
+            and not cruz_game_over
+        )
+
+        if pode_mover:
 
             jogador.move(
                 teclas,
@@ -976,19 +1750,56 @@ while game_ativo:
 
             if (
                 saida_bloqueada
-                and not jogador.rect.colliderect(saida_bloqueada["area"])
+                and not jogador.rect.colliderect(
+                    saida_bloqueada["area"]
+                )
             ):
+
                 saida_bloqueada = None
 
         else:
-            # Fica parado enquanto lê diálogo, vê cutscene, mexe no inventário ou olha o mapa
+
             jogador.estado = "parado"
 
         jogador.update()
 
-        # Fundo da cena
-        janela.blit(fundos[cena], (0, 0))
+        # Fundo
+        if cena == "cruz_patrao":
 
+            if cruz_vitoria:
+                janela.blit(
+                    fundo_cruz_dia,
+                    (0, 0),
+                )
+            else:
+                janela.blit(
+                    fundo_cruz_noite,
+                    (0, 0),
+                )
+
+            # Camada de trás do monumento
+            if jogador.rect.bottom < 510:
+
+                if cruz_vitoria:
+
+                    janela.blit(
+                        monumento_cruz_dia,
+                        monumento_dia_rect,
+                    )
+
+                else:
+
+                    janela.blit(
+                        monumento_cruz_noite,
+                        (0, 0),
+                    )
+
+        else:
+
+            janela.blit(
+                fundos[cena],
+                (0, 0),
+            )
 
         # Sobreposição dos móveis
         for area, base in info["sobreposicao"]:
@@ -1001,21 +1812,74 @@ while game_ativo:
                     area,
                 )
 
-
-        # Desenha os coletáveis
+        # Coletáveis
         for item in info["coletaveis"]:
 
-            item.desenhar(janela, jogador)
+            item.desenhar(
+                janela,
+                jogador,
+            )
 
+        # Fantasmas
+        if cena == "cruz_patrao":
 
-        # Desenha o personagem
+            for fantasma in fantasmas_cruz:
+                fantasma.draw(janela)
+
+        # Personagem
         jogador.draw(janela)
+
+        # Camada da frente do monumento
+        if cena == "cruz_patrao":
+
+            if jogador.rect.bottom >= 510:
+
+                if cruz_vitoria:
+
+                    janela.blit(
+                        monumento_cruz_dia,
+                        monumento_dia_rect,
+                    )
+
+                else:
+
+                    janela.blit(
+                        monumento_cruz_noite,
+                        (0, 0),
+                    )
+
+            # Saída depois de amanhecer
+            if cruz_vitoria:
+
+                pygame.draw.polygon(
+                    janela,
+                    (255, 240, 170),
+                    [
+                        (600, 825),
+                        (580, 850),
+                        (592, 850),
+                        (592, 870),
+                        (608, 870),
+                        (608, 850),
+                        (620, 850),
+                    ],
+                )
+
+                if jogador.rect.colliderect(cruz_saida):
+                    cruz_saida_alcancada = True
+
+                if cruz_saida_alcancada:
+                    mapa_aberto = True
+
+            desenhar_hud_cruz()
+
+        # Cutscene por cima da cena
         if imagem_cutscene_atual is not None:
+
             janela.blit(
                 imagens_cutscene[imagem_cutscene_atual],
                 (0, 0),
-            )        
-
+            )
 
     # Inventário
     if inventario_aberto and cena in cenarios:
@@ -1033,24 +1897,43 @@ while game_ativo:
             (painel_x, painel_y),
         )
 
-        for indice, item_id in enumerate(sorted(jogador.inventario)):
+        for indice, item_id in enumerate(
+            sorted(jogador.inventario)
+        ):
 
             if indice >= len(SLOTS_INVENTARIO):
                 break
 
-            sprite = sprites_inventario.get(item_id)
+            sprite = sprites_inventario.get(
+                item_id
+            )
 
             if sprite:
 
-                sprite_largura, sprite_altura = sprite.get_size()
+                sprite_largura, sprite_altura = (
+                    sprite.get_size()
+                )
+
                 fator_escala = min(
                     64 / sprite_largura,
                     64 / sprite_altura,
                 )
+
                 tamanho_inv = (
-                    max(1, round(sprite_largura * fator_escala)),
-                    max(1, round(sprite_altura * fator_escala)),
+                    max(
+                        1,
+                        round(
+                            sprite_largura * fator_escala
+                        ),
+                    ),
+                    max(
+                        1,
+                        round(
+                            sprite_altura * fator_escala
+                        ),
+                    ),
                 )
+
                 sprite_inv = pygame.transform.scale(
                     sprite,
                     tamanho_inv,
@@ -1061,41 +1944,82 @@ while game_ativo:
                 rect = sprite_inv.get_rect(
                     center=(
                         painel_x + x,
-                        painel_y + y
+                        painel_y + y,
                     )
                 )
 
-                janela.blit(sprite_inv, rect)
+                janela.blit(
+                    sprite_inv,
+                    rect,
+                )
 
-    # Pergaminho de item coletado e caixa de diálogo (com animações)
+    # Popup de item e diálogos
     atualizar_popup_item()
-    if not dialogo_aberto and popup_item_id is None and passos_ativos:
-        passos_ativos, texto_dialogo, dialogo_aberto, imagem_cutscene_atual = (
-            preparar_proximo_passo(passos_ativos, jogador)
-        )
-    desenhar_popup_item(janela)
-    desenhar_dialogo(janela, dialogo_aberto, texto_dialogo)
 
+    if (
+        not dialogo_aberto
+        and popup_item_id is None
+        and passos_ativos
+    ):
+
+        (
+            passos_ativos,
+            texto_dialogo,
+            dialogo_aberto,
+            imagem_cutscene_atual,
+        ) = preparar_proximo_passo(
+            passos_ativos,
+            jogador,
+        )
+
+    desenhar_popup_item(janela)
+
+    desenhar_dialogo(
+        janela,
+        dialogo_aberto,
+        texto_dialogo,
+    )
+
+    # Mapa
     if mapa_aberto:
+
         janela.fill((18, 14, 30))
-        janela.blit(mapa_ui, mapa_rect)
+
+        janela.blit(
+            mapa_ui,
+            mapa_rect,
+        )
+
         dica_mapa = fonte_comandos_mapa.render(
             "0-3: escolher  |  Clique: viajar  |  Esc: fechar",
             True,
             (255, 255, 255),
         )
+
         dica_rect = dica_mapa.get_rect(
-            center=(WIDTH // 2, mapa_rect.bottom - 34)
+            center=(
+                WIDTH // 2,
+                mapa_rect.bottom - 34,
+            )
         )
+
         sombra_dica = fonte_comandos_mapa.render(
             "0-3: escolher  |  Clique: viajar  |  Esc: fechar",
             True,
             (45, 28, 38),
         )
-        janela.blit(sombra_dica, dica_rect.move(1, 1))
-        janela.blit(dica_mapa, dica_rect)
 
-    pygame.display.flip() 
+        janela.blit(
+            sombra_dica,
+            dica_rect.move(1, 1),
+        )
+
+        janela.blit(
+            dica_mapa,
+            dica_rect,
+        )
+
+    pygame.display.flip()
     relogio.tick(60)
 
 

@@ -1,10 +1,13 @@
+
 from pathlib import Path
 
 import pygame
 from settings import *
 
+
 class Player:
     SPRITE_SCALE = 3.5
+
     DIRECTION_NAMES = {
         "cima": "north",
         "baixo": "south",
@@ -29,6 +32,7 @@ class Player:
 
     def adicionar_item(self, item_id):
         self.inventario.add(item_id)
+
     def possui_item(self, item_id):
         return item_id in self.inventario
 
@@ -53,54 +57,76 @@ class Player:
                     raise FileNotFoundError(
                         f"Nenhuma sprite encontrada em {frame_dir}"
                     )
+
                 sprites[state][direction] = frames
 
         return sprites
+
+    def mover_e_colidir(self, deslocamento, paredes, eixo):
+        if deslocamento == 0:
+            return
+
+        if eixo == "x":
+            self.rect.x += deslocamento
+        else:
+            self.rect.y += deslocamento
+
+        for parede in paredes:
+            if not self.rect.colliderect(parede):
+                continue
+
+            if eixo == "x":
+                if deslocamento > 0:
+                    self.rect.right = parede.left
+                else:
+                    self.rect.left = parede.right
+            else:
+                if deslocamento > 0:
+                    self.rect.bottom = parede.top
+                else:
+                    self.rect.top = parede.bottom
 
     def move(self, keys, walls):
         dx = 0
         dy = 0
 
         if keys[pygame.K_w]:
-            dy = -self.speed
+            dy -= self.speed
 
         if keys[pygame.K_s]:
-            dy = self.speed
+            dy += self.speed
 
         if keys[pygame.K_a]:
-            dx = -self.speed
+            dx -= self.speed
 
         if keys[pygame.K_d]:
-            dx = self.speed
+            dx += self.speed
 
-        if dx or dy:
+        if dx != 0 or dy != 0:
             self.estado = "andando"
+
             if abs(dx) > abs(dy):
                 self.direcao = "direita" if dx > 0 else "esquerda"
             else:
                 self.direcao = "baixo" if dy > 0 else "cima"
+
         else:
             self.estado = "parado"
+            return
 
-        # Movimento horizontal
-        self.rect.x += dx
+        if dx != 0 and dy != 0:
+            dx *= 0.707106
+            dy *= 0.707106
 
-        for wall in walls:
-            if self.rect.colliderect(wall):
-                if dx > 0:
-                    self.rect.right = wall.left
-                elif dx < 0:
-                    self.rect.left = wall.right
+        maior_deslocamento = max(abs(dx), abs(dy))
+        quantidade_passos = max(1, int(maior_deslocamento) + 1)
 
-        # Movimento vertical
-        self.rect.y += dy
+        passo_x = dx / quantidade_passos
+        passo_y = dy / quantidade_passos
 
-        for wall in walls:
-            if self.rect.colliderect(wall):
-                if dy > 0:
-                    self.rect.bottom = wall.top
-                elif dy < 0:
-                    self.rect.top = wall.bottom
+        for _ in range(quantidade_passos):
+            self.mover_e_colidir(passo_x, walls, "x")
+            self.mover_e_colidir(passo_y, walls, "y")
 
     def activate_boost(self):
         self.speed = BOOST_SPEED
@@ -124,10 +150,8 @@ class Player:
         self.invulnerable_until = now + 1500
 
     def draw(self, screen):
-
         now = pygame.time.get_ticks()
 
-        # Piscar durante a invulnerabilidade
         if now < self.invulnerable_until:
             if now // 150 % 2 == 0:
                 return
@@ -138,10 +162,12 @@ class Player:
         sprite = frames[frame_index]
 
         pivot_x, pivot_y = (32, 51) if self.estado == "andando" else (24, 47)
+
         position = sprite.get_rect(
             topleft=(
                 self.rect.centerx - round(pivot_x * self.SPRITE_SCALE),
                 self.rect.bottom - round(pivot_y * self.SPRITE_SCALE),
             )
         )
+
         screen.blit(sprite, position)
