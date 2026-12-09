@@ -12,6 +12,8 @@ from cruz_do_patrao.fantasmas import Fantasma
 
 pygame.init()
 
+pygame.mixer.music.load("src/audio/musica/musica_menu.mp3")
+
 janela = pygame.display.set_mode((WIDTH, HEIGHT))
 pygame.display.set_caption("Pelas Ruas Que Andei")
 
@@ -1720,6 +1722,12 @@ while game_ativo:
 
                                 texto_dialogo = alvo["texto"]
                                 dialogo_aberto = True
+
+    if cena == "inicio":
+        if not pygame.mixer.music.get_busy():
+            pygame.mixer.music.play(-1)
+    elif pygame.mixer.music.get_busy():
+        pygame.mixer.music.stop()
 
     # Tela inicial
     if cena == "inicio":
