@@ -13,8 +13,6 @@ from cruz_do_patrao.fantasmas import Fantasma
 
 pygame.init()
 
-pygame.mixer.music.load("src/audio/musica/musica_menu.mp3")
-
 janela = pygame.display.set_mode((WIDTH, HEIGHT))
 pygame.display.set_caption("Pelas Ruas Que Andei")
 
@@ -316,6 +314,13 @@ def posicionar_jogador(jogador, nome_cena, spawn=None):
 
 # Variáveis do jogo
 cena = "inicio"
+faixas_musicais = {
+    "inicio": ("src/audio/musica/musica_menu.mp3", 1.0),
+    "casa": ("src/audio/musica/pluck.mp3", 0.6),
+    "quarto_avo": ("src/audio/musica/pluck.mp3", 0.6),
+    "rua":  ("src/audio/musica/pluck.mp3", 0.6),
+}
+faixa_musica_atual = None
 dialogo_aberto = False
 mapa_aberto = False
 saida_bloqueada = None
@@ -1685,11 +1690,19 @@ while game_ativo:
                                 texto_dialogo = alvo["texto"]
                                 dialogo_aberto = True
 
-    if cena == "inicio":
-        if not pygame.mixer.music.get_busy():
+    faixa_desejada = faixas_musicais.get(cena)
+
+    if faixa_desejada != faixa_musica_atual:
+        if faixa_musica_atual is not None:
+            pygame.mixer.music.stop()
+
+        if faixa_desejada is not None:
+            caminho_musica, volume_musica = faixa_desejada
+            pygame.mixer.music.load(caminho_musica)
+            pygame.mixer.music.set_volume(volume_musica)
             pygame.mixer.music.play(-1)
-    elif pygame.mixer.music.get_busy():
-        pygame.mixer.music.stop()
+
+        faixa_musica_atual = faixa_desejada
 
     # Tela inicial
     if cena == "inicio":
