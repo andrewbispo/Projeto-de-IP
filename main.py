@@ -30,14 +30,80 @@ tela_inicial = pygame.transform.scale(
     tela_inicial, (WIDTH, HEIGHT)
 )
 
+
+def calcular_ajuste_proporcional(imagem):
+    escala = min(
+        WIDTH / imagem.get_width(),
+        HEIGHT / imagem.get_height(),
+    )
+    tamanho = (
+        round(imagem.get_width() * escala),
+        round(imagem.get_height() * escala),
+    )
+    posicao = (
+        (WIDTH - tamanho[0]) // 2,
+        (HEIGHT - tamanho[1]) // 2,
+    )
+    return tamanho, posicao
+
+
+def ajustar_fundo(imagem, manter_proporcao=False):
+    if not manter_proporcao:
+        return pygame.transform.scale(imagem, (WIDTH, HEIGHT))
+
+    tamanho, posicao = calcular_ajuste_proporcional(imagem)
+    imagem_ajustada = pygame.transform.smoothscale(
+        imagem,
+        tamanho,
+    )
+
+    fundo = pygame.Surface((WIDTH, HEIGHT)).convert()
+    fundo.fill((0, 0, 0))
+    fundo.blit(imagem_ajustada, posicao)
+    return fundo
+
+
+def carregar_mascara_colisao(
+    caminho,
+    manter_proporcao=False,
+):
+    imagem = pygame.image.load(caminho).convert_alpha()
+
+    if manter_proporcao:
+        tamanho, posicao = calcular_ajuste_proporcional(imagem)
+        imagem = pygame.transform.smoothscale(imagem, tamanho)
+    else:
+        tamanho = (WIDTH, HEIGHT)
+        posicao = (0, 0)
+        imagem = pygame.transform.scale(imagem, tamanho)
+
+    mascara_imagem = pygame.mask.from_surface(
+        imagem,
+        threshold=127,
+    )
+    mascara_cenario = pygame.Mask((WIDTH, HEIGHT))
+    mascara_cenario.draw(mascara_imagem, posicao)
+    return mascara_cenario
+
+
 fundos = {}
 
 for nome, info in cenarios.items():
     imagem = pygame.image.load(info["imagem"]).convert()
 
-    fundos[nome] = pygame.transform.scale(
-        imagem, (WIDTH, HEIGHT)
+    fundos[nome] = ajustar_fundo(
+        imagem,
+        info.get("preservar_proporcao", False),
     )
+
+mascaras_colisao = {
+    nome: carregar_mascara_colisao(
+        info["mascara_colisao"],
+        info.get("preservar_proporcao", False),
+    )
+    for nome, info in cenarios.items()
+    if info.get("mascara_colisao")
+}
 
 
 # Imagens da Cruz do Patrão
@@ -504,6 +570,10 @@ def trocar_cena(nome_cena, spawn=None):
         )
 
     cena = nome_cena
+
+    jogador.definir_escala_cenario(
+        cenarios[nome_cena].get("escala_personagem", 1.0)
+    )
 
     posicionar_jogador(
         jogador,
@@ -1734,6 +1804,7 @@ while game_ativo:
             jogador.move(
                 teclas,
                 info["paredes"],
+                mascaras_colisao.get(cena),
             )
 
             if (
