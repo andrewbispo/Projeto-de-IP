@@ -4,12 +4,16 @@ from sys import exit
 from pathlib import Path
 
 from classes.coletavel import Coletavel
+<<<<<<< HEAD
 from classes.interface_inventario import InterfaceInventario
 from classes.npc import Morador
+=======
+from classes.interfaces import Interfaces
+>>>>>>> origin/main
 from classes.loja import Loja
 from classes.cachorro import Cachorro
 from player import Player
-from cenas import cenarios, personagens, descricoes_itens
+from cenas import Morador, cenarios, personagens, descricoes_itens
 from settings import WIDTH, HEIGHT
 from cruz_do_patrao.cruz_do_patrao import CruzDoPatrao
 from classes.dialogos import SistemaDialogos
@@ -118,7 +122,101 @@ sistema_dialogos = SistemaDialogos(personagens)
 
 sistema_mapa = SistemaMapa()
 
+<<<<<<< HEAD
 sistema_cutscenes = SistemaCutscenes(cenarios)
+=======
+fundo_cruz_dia = pygame.transform.scale(
+    pygame.image.load(
+        str(caminho_cruz / "Cruz_dia.png")
+    ).convert(),
+    (WIDTH, HEIGHT),
+)
+
+monumento_cruz_noite = pygame.transform.scale(
+    pygame.image.load(
+        str(caminho_cruz / "Monumento_Cruz.png")
+    ).convert_alpha(),
+    (WIDTH, HEIGHT),
+)
+
+monumento_cruz_dia = pygame.transform.scale(
+    pygame.image.load(
+        str(caminho_cruz / "Monumento_Cruz_dia.png")
+    ).convert_alpha(),
+    (720, 550),
+)
+
+monumento_dia_rect = monumento_cruz_dia.get_rect(
+    topleft=(240, 50)
+)
+
+fonte_cruz = pygame.font.Font(
+    "src/fontes/PixelifySans.ttf",
+    30,
+)
+
+
+caixa_dialogo = pygame.image.load(
+    "src/imagens/caixa_dialogo.png"
+).convert_alpha()
+
+imagem_mapa = pygame.image.load(
+    "src/imagens/Mapa de Recife em Pixel Art.png"
+).convert()
+
+escala_mapa = min(
+    WIDTH / imagem_mapa.get_width(),
+    HEIGHT / imagem_mapa.get_height(),
+)
+
+tamanho_mapa = (
+    round(imagem_mapa.get_width() * escala_mapa),
+    round(imagem_mapa.get_height() * escala_mapa),
+)
+
+mapa_ui = pygame.transform.scale(
+    imagem_mapa, tamanho_mapa
+)
+
+mapa_rect = mapa_ui.get_rect(
+    center=(WIDTH // 2, HEIGHT // 2)
+)
+
+fonte_comandos_mapa = pygame.font.Font(
+    "src/fontes/PixelifySans.ttf",
+    16,
+)
+
+
+imagens_cutscene = {}
+
+for info in cenarios.values():
+    passos_cutscene = list(
+        info.get("cutscene_chegada", [])
+    )
+
+    for interacao in info.get("interacoes", []):
+        passos_cutscene.extend(
+            interacao.get("passos", [])
+        )
+
+    for item in info["coletaveis"]:
+        passos_cutscene.extend(item.passos)
+
+    for morador in info.get("moradores", []):
+        passos_cutscene.extend(morador.passos)
+
+    for passo in passos_cutscene:
+        caminho = passo.get("imagem")
+
+        if caminho and caminho not in imagens_cutscene:
+            imagem = pygame.image.load(caminho).convert()
+
+            imagens_cutscene[caminho] = ajustar_fundo(
+                imagem,
+                passo.get("preservar_proporcao", False),
+            )
+>>>>>>> origin/main
 
 sistema_musicas = SistemaMusicas()
 
@@ -262,6 +360,29 @@ def posicionar_jogador(jogador, nome_cena, spawn=None):
 
 # Variáveis do jogo
 cena = "inicio"
+<<<<<<< HEAD
+=======
+
+faixas_musicais = {
+    "inicio": ("src/audio/musica/musica_menu.mp3", 1.0),
+    "casa": ("src/audio/musica/pluck.mp3", 0.6),
+    "quarto_avo": ("src/audio/musica/pluck.mp3", 0.6),
+    "rua": ("src/audio/musica/pluck.mp3", 0.6),
+}
+
+# Música do jardim (o arquivo está em src/audio/, fora da pasta musica/)
+MUSICA_JARDIM = "src/audio/jardim.mp3"
+VOLUME_JARDIM = 0.2  # 0.0 (mudo) a 1.0 (máximo); era 0.5
+
+# Trecho do jardim que será tocado em loop (em segundos)
+JARDIM_INICIO = 37    # 0:37
+JARDIM_FIM = 110      # 1:50
+
+# Estado da música do jardim
+faixa_musica_atual = None
+jardim_anoiteceu = False
+
+>>>>>>> origin/main
 dialogo_aberto = False
 saida_bloqueada = None
 
@@ -291,12 +412,16 @@ fonte_popup_texto = carregar_fonte(
     CAMINHO_FONTE, 8, 16
 )
 
-interface_inventario = InterfaceInventario(
+interface_inventario = Interfaces(
     WIDTH,
     HEIGHT,
     sprites_inventario,
     fonte_item,
+<<<<<<< HEAD
     fonte_hud=fonte_item,
+=======
+    fonte_hud=fonte_dica,
+>>>>>>> origin/main
     fonte_tecla=fonte_item,
 )
 
@@ -339,6 +464,87 @@ botao_sair = pygame.Rect(443, 537, 312, 122)
 botao_creditos = pygame.Rect(953, 777, 199, 78)
 
 
+<<<<<<< HEAD
+=======
+DESTINOS_MAPA = [
+    {
+        "cena": "casa",
+        "tecla": pygame.K_0,
+        "area": pygame.Rect(62, 1022, 286, 108),
+    },
+    {
+        "cena": "mercado_sao_jose",
+        "tecla": pygame.K_1,
+        "area": pygame.Rect(356, 1022, 288, 108),
+    },
+    {
+        "cena": "cruz_patrao",
+        "tecla": pygame.K_2,
+        "area": pygame.Rect(650, 1022, 298, 108),
+    },
+    {
+        "cena": "jardim_botanico",
+        "tecla": pygame.K_3,
+        "area": pygame.Rect(956, 1022, 280, 108),
+    },
+]
+
+
+# Estado da fase da Cruz do Patrão
+fantasmas_cruz = []
+
+tempo_cruz_inicio = None
+tempo_cruz_restante = 60
+TEMPO_FASE_CRUZ = 60
+
+cruz_ativa = False
+cruz_vitoria = False
+cruz_game_over = False
+cruz_saida_alcancada = False
+
+cruz_saida = pygame.Rect(540, 830, 120, 50)
+
+
+def iniciar_fase_cruz():
+
+    global fantasmas_cruz
+    global tempo_cruz_inicio
+    global tempo_cruz_restante
+    global cruz_ativa
+    global cruz_vitoria
+    global cruz_game_over
+    global cruz_saida_alcancada
+
+    fantasmas_cruz = [
+        Fantasma(230, 430, "branco"),
+        Fantasma(250, 720, "branco"),
+        Fantasma(400, 250, "branco"),
+
+        Fantasma(750, 380, "roxo"),
+        Fantasma(800, 720, "roxo"),
+        Fantasma(1050, 400, "roxo"),
+
+        Fantasma(600, 720, "azul"),
+        Fantasma(450, 360, "azul"),
+        Fantasma(60, 550, "azul"),
+
+        Fantasma(900, 430, "rosa"),
+        Fantasma(600, 350, "rosa"),
+        Fantasma(950, 780, "rosa"),
+    ]
+
+    jogador.lives = 3
+    jogador.invulnerable_until = 0
+
+    tempo_cruz_inicio = None
+    tempo_cruz_restante = TEMPO_FASE_CRUZ
+
+    cruz_ativa = False
+    cruz_vitoria = False
+    cruz_game_over = False
+    cruz_saida_alcancada = False
+
+>>>>>>> origin/main
 
 def trocar_cena(nome_cena, spawn=None):
 
@@ -347,6 +553,12 @@ def trocar_cena(nome_cena, spawn=None):
     global dialogo_aberto
     global texto_dialogo
     global dialogos_pendentes
+<<<<<<< HEAD
+=======
+    global passos_ativos
+    global imagem_cutscene_atual
+    global jardim_anoiteceu
+>>>>>>> origin/main
 
     if nome_cena not in cenarios:
         raise KeyError(
@@ -354,6 +566,10 @@ def trocar_cena(nome_cena, spawn=None):
         )
 
     cena = nome_cena
+
+    # Ao entrar novamente no jardim, ele começa no estado diurno.
+    if nome_cena == "jardim_botanico":
+        jardim_anoiteceu = False
 
     jogador.definir_escala_cenario(
         cenarios[nome_cena].get("escala_personagem", 1.0)
@@ -390,6 +606,9 @@ def trocar_cena(nome_cena, spawn=None):
 
     if nome_cena == "cruz_patrao":
         fase_cruz.iniciar(jogador)
+
+    if nome_cena == "rua":
+        cachorro_rua.reiniciar()
 
     if nome_cena == "rua":
         cachorro_rua.reiniciar()
@@ -633,6 +852,11 @@ petalas_ativas = False
 def preparar_proximo_passo(passos, jogador):
 
     global petalas_ativas
+<<<<<<< HEAD
+=======
+    global jardim_anoiteceu
+    global faixa_musica_atual
+>>>>>>> origin/main
 
     while passos:
 
@@ -684,6 +908,13 @@ def preparar_proximo_passo(passos, jogador):
                 info.get("preservar_proporcao", False),
             )
 
+<<<<<<< HEAD
+=======
+            # A música do jardim já está tocando; não reinicia ao anoitecer.
+            if passo["cena"] == "jardim_botanico":
+                jardim_anoiteceu = True
+
+>>>>>>> origin/main
         elif passo["tipo"] == "voltar_casa":
 
             trocar_cena("casa")
@@ -981,6 +1212,150 @@ def desenhar_popup_item(tela):
     )
 
 
+<<<<<<< HEAD
+=======
+# Atualiza a fase da Cruz do Patrão
+def atualizar_fase_cruz():
+
+    global tempo_cruz_inicio
+    global tempo_cruz_restante
+    global cruz_ativa
+    global cruz_vitoria
+    global cruz_game_over
+
+    if cena != "cruz_patrao":
+        return
+
+    # O cronômetro só começa depois da cutscene de chegada
+    if (
+        tempo_cruz_inicio is None
+        and not dialogo_aberto
+        and not passos_ativos
+        and imagem_cutscene_atual is None
+    ):
+
+        tempo_cruz_inicio = pygame.time.get_ticks()
+        cruz_ativa = True
+
+    if (
+        not cruz_ativa
+        or cruz_vitoria
+        or cruz_game_over
+        or tempo_cruz_inicio is None
+    ):
+        return
+
+    # pausa o cronometro enquanto o inventario ou mapa estiver aberto
+    if interface_inventario.inventario_aberto or mapa_aberto:
+        tempo_cruz_inicio += relogio.get_time()
+        return
+
+    tempo_decorrido = (
+        pygame.time.get_ticks()
+        - tempo_cruz_inicio
+    ) // 1000
+
+    tempo_cruz_restante = max(
+        0,
+        TEMPO_FASE_CRUZ - tempo_decorrido,
+    )
+
+    # Os fantasmas ficam parados enquanto uma tela do jogo está aberta
+    if not interface_inventario.inventario_aberto and not mapa_aberto:
+
+        for fantasma in fantasmas_cruz:
+
+            fantasma.move(
+                cenarios["cruz_patrao"]["paredes"]
+            )
+
+            if jogador.rect.colliderect(
+                fantasma.rect
+            ):
+                jogador.take_damage()
+
+    if jogador.lives <= 0:
+
+        jogador.lives = 0
+        cruz_game_over = True
+        cruz_ativa = False
+
+    elif tempo_cruz_restante <= 0:
+
+        fantasmas_cruz.clear()
+        cruz_vitoria = True
+        cruz_ativa = False
+
+
+def desenhar_hud_cruz():
+
+    texto_tempo = fonte_cruz.render(
+        f"AMANHECER: {tempo_cruz_restante}s",
+        True,
+        (255, 255, 255),
+    )
+
+    texto_vidas = fonte_cruz.render(
+        f"VIDAS: {max(0, jogador.lives)}",
+        True,
+        (255, 255, 255),
+    )
+
+    janela.blit(
+        texto_tempo,
+        (35, 30),
+    )
+
+    janela.blit(
+        texto_vidas,
+        (35, 70),
+    )
+
+    if cruz_vitoria:
+
+        mensagem = fonte_cruz.render(
+            "FASE CONCLUIDA!",
+            True,
+            (255, 240, 170),
+        )
+
+        janela.blit(
+            mensagem,
+            mensagem.get_rect(
+                center=(WIDTH // 2, 120)
+            ),
+        )
+
+        dica = fonte_comandos_mapa.render(
+            "Vá até a saída ou pressione M para abrir o mapa",
+            True,
+            (255, 255, 255),
+        )
+
+        janela.blit(
+            dica,
+            dica.get_rect(
+                center=(WIDTH // 2, 165)
+            ),
+        )
+
+    elif cruz_game_over:
+
+        mensagem = fonte_cruz.render(
+            "GAME OVER - PRESSIONE R",
+            True,
+            (255, 80, 80),
+        )
+
+        janela.blit(
+            mensagem,
+            mensagem.get_rect(
+                center=(WIDTH // 2, 120)
+            ),
+        )
+
+
+>>>>>>> origin/main
 # Loop principal
 game_ativo = True
 
@@ -1100,7 +1475,11 @@ while game_ativo:
             elif (
                 evento.key == pygame.K_m
                 and cena in cenarios
+<<<<<<< HEAD
                 and sistema_mapa.mapa_disponivel(
+=======
+                and interface_inventario.mapa_disponivel(
+>>>>>>> origin/main
                     jogador,
                     cena,
                     cenarios[cena]["interacoes"],
@@ -1222,11 +1601,24 @@ while game_ativo:
                             elif alvo.passos and not alvo.conversou:
 
                                 alvo.conversou = True
+<<<<<<< HEAD
                                 sistema_cutscenes.iniciar(alvo.passos)
                                 texto_dialogo, dialogo_aberto = sistema_cutscenes.proximo_passo(
                                     jogador,
                                     itens_por_id,
                                     preparar_proximo_passo,
+=======
+                                passos_ativos = list(alvo.passos)
+
+                                (
+                                    passos_ativos,
+                                    texto_dialogo,
+                                    dialogo_aberto,
+                                    imagem_cutscene_atual,
+                                ) = preparar_proximo_passo(
+                                    passos_ativos,
+                                    jogador,
+>>>>>>> origin/main
                                 )
 
                             else:
@@ -1296,11 +1688,68 @@ while game_ativo:
                                 texto_dialogo = alvo["texto"]
                                 dialogo_aberto = True
 
+<<<<<<< HEAD
     # Atualiza a música do cenário
     sistema_musicas.atualizar(
         cena,
         musica_final() if creditos.ativo else None,
     )
+=======
+    # Controle das músicas
+    faixa_desejada = faixas_musicais.get(cena)
+
+    # Música especial do jardim: toca desde a chegada.
+    if cena == "jardim_botanico":
+        faixa_desejada = (
+            MUSICA_JARDIM,
+            VOLUME_JARDIM,
+        )
+
+    if creditos.ativo:
+        faixa_desejada = musica_final()
+
+    if faixa_desejada != faixa_musica_atual:
+
+        if faixa_musica_atual is not None:
+            pygame.mixer.music.stop()
+
+        if faixa_desejada is not None:
+            caminho_musica, volume_musica = faixa_desejada
+
+            # Se o arquivo não existir, o jogo continua sem música
+            # e o erro aparece só como aviso no terminal.
+            try:
+                pygame.mixer.music.load(caminho_musica)
+                pygame.mixer.music.set_volume(volume_musica)
+
+                if caminho_musica == MUSICA_JARDIM:
+                    # toca só o trecho; o loop é feito logo abaixo
+                    pygame.mixer.music.play(start=JARDIM_INICIO)
+                else:
+                    pygame.mixer.music.play(-1)
+            except pygame.error as erro:
+                print(
+                    f"Não foi possível tocar {caminho_musica}: {erro}"
+                )
+
+        faixa_musica_atual = faixa_desejada
+>>>>>>> origin/main
+
+    # Loop do trecho do jardim (de JARDIM_INICIO até JARDIM_FIM)
+    if (
+        faixa_musica_atual is not None
+        and faixa_musica_atual[0] == MUSICA_JARDIM
+    ):
+        duracao_trecho_ms = (JARDIM_FIM - JARDIM_INICIO) * 1000
+
+        if (
+            not pygame.mixer.music.get_busy()
+            or pygame.mixer.music.get_pos() >= duracao_trecho_ms
+        ):
+            try:
+                pygame.mixer.music.play(start=JARDIM_INICIO)
+            except pygame.error:
+                pass
 
     # Tela inicial
     if cena == "inicio":
@@ -1331,8 +1780,13 @@ while game_ativo:
             not interface_inventario.inventario_aberto
             and not loja_queijo.aberta
             and not dialogo_aberto
+<<<<<<< HEAD
             and not sistema_mapa.aberto
             and not (cena == "cruz_patrao" and fase_cruz.cruz_game_over)
+=======
+            and not mapa_aberto
+            and not cruz_game_over
+>>>>>>> origin/main
             and not creditos.ativo
         )
 
@@ -1406,6 +1860,12 @@ while game_ativo:
         if cena == "cruz_patrao":
             fase_cruz.desenhar_fantasmas(janela)
 
+<<<<<<< HEAD
+=======
+            for fantasma in fantasmas_cruz:
+                fantasma.draw(janela)
+
+>>>>>>> origin/main
         # Personagem e cachorro (quem está mais embaixo na tela fica na frente)
         if cena == "rua" and cachorro_rua.pos.y < jogador.rect.bottom:
             cachorro_rua.draw(janela)
@@ -1436,6 +1896,28 @@ while game_ativo:
             interface_inventario.desenhar_hud_mapa(
                 janela,
                 sistema_mapa.mapa_disponivel(
+                    jogador,
+                    cena,
+                    info["interacoes"],
+                ),
+            )
+
+        if pode_mover:
+            alvo_interacao = interagir(
+                jogador,
+                info["interacoes"],
+                info["coletaveis"],
+                info["saidas"],
+                saida_bloqueada,
+                info.get("moradores", []),
+            )
+            interface_inventario.desenhar_hud_interacao(
+                janela,
+                alvo_interacao,
+            )
+            interface_inventario.desenhar_hud_mapa(
+                janela,
+                interface_inventario.mapa_disponivel(
                     jogador,
                     cena,
                     info["interacoes"],

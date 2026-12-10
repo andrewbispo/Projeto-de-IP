@@ -1,7 +1,7 @@
 import pygame
 
 
-class InterfaceInventario:
+class Interfaces:
     SLOTS = (
         (120, 90), (300, 90), (480, 90),
         (120, 250), (300, 250), (480, 250),
@@ -241,6 +241,20 @@ class InterfaceInventario:
                 "E",
             )
 
+<<<<<<< HEAD:classes/interface_inventario.py
+=======
+    @staticmethod
+    def mapa_disponivel(jogador, cena, interacoes):
+        if cena != "rua":
+            return False
+
+        return any(
+            interacao.get("id") == "parada_onibus"
+            and jogador.rect.colliderect(interacao["area"])
+            for interacao in interacoes
+        )
+
+>>>>>>> origin/main:classes/interfaces.py
     def desenhar_hud_mapa(self, tela, disponivel):
         if disponivel:
             self._desenhar_hud(

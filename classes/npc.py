@@ -112,6 +112,7 @@ class NPC:
             )
         )
         tela.blit(sprite, retangulo)
+<<<<<<< HEAD
 
 
 class Morador(NPC):
@@ -148,3 +149,5 @@ class Morador(NPC):
         self.passos = passos or []
         self.visivel = visivel
         self.conversou = False
+=======
+>>>>>>> origin/main
