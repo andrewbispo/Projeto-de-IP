@@ -358,7 +358,7 @@ npcs_mercado = [
     NPC(
         identificador="homem_charque",
         nome="Homem que vende charque",
-        pasta_sprites="src/sprites/npc homem q vende charque",
+        pasta_sprites="src/sprites/npc homem q vende caldo de cana ou peixe",
         posicao=(651, 630),
         area_interacao=retangulo(551, 585, 751, 720),
         texto="casada?",
@@ -634,11 +634,11 @@ cenarios = {
     },
 
     "mercado_sao_jose": {
-        "imagem": "src/imagens/Mercado_Sao_Jose.jpg",
+        "imagem": "src/imagens/Mercado São José Dentro.jpg",
         "preservar_proporcao": True,
         "escala_personagem": 0.75,
         "escala_colisao_personagem": 0.7,
-        "mascara_colisao": "src/imagens/Mercado_Sao_Jose_Mascara.png",
+        "mascara_colisao": "src/imagens/mascara_mercado.png",
         "spawn": (977, 405),
         "paredes": paredes_limites_destinos,
         "sobreposicao": [],
