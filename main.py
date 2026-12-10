@@ -10,6 +10,7 @@ from player import Player
 from cenas import cenarios, personagens, descricoes_itens
 from settings import WIDTH, HEIGHT
 from cruz_do_patrao.cruz_do_patrao import CruzDoPatrao
+from classes.dialogos import SistemaDialogos
 
 
 pygame.init()
@@ -109,10 +110,7 @@ mascaras_colisao = {
 # Inicializa a fase da Cruz do Patrão
 fase_cruz = CruzDoPatrao()
 
-
-caixa_dialogo = pygame.image.load(
-    "src/imagens/caixa_dialogo.png"
-).convert_alpha()
+sistema_dialogos = SistemaDialogos(personagens)
 
 imagem_mapa = pygame.image.load(
     "src/imagens/Mapa de Recife em Pixel Art.png"
@@ -174,32 +172,11 @@ CAMINHO_PERGAMINHO = "src/imagens/pergaminho.png"
 CAMINHO_FONTE = "src/fontes/PressStart2P-Regular.ttf"
 CAMINHO_FONTE_RESERVA = "src/fontes/PixelifySans.ttf"
 
-PERSONAGEM_PADRAO = "protagonista"
 
-VELOCIDADE_ANIMACAO_DIALOGO = 0.15
 VELOCIDADE_ANIMACAO_POPUP = 0.08
 DURACAO_MINIMA_POPUP = 115
 
-LARGURA_CAIXA = 1100
 LARGURA_POPUP = 720
-
-
-LAYOUT_CAIXA = {
-    "retrato_pos": (50, 100),
-    "retrato_tamanho": (200, 200),
-    "nome_centro": (402, 69),
-    "texto_x": 275,
-    "texto_y": 106,
-    "margem_direita": 45,
-    "margem_inferior": 92,
-    "altura_linha": 28,
-    "centralizar_texto": False,
-    "cor_nome": (251, 228, 192),
-    "cor_texto": (60, 35, 25),
-    "dica": "PRESSIONE ENTER",
-    "dica_pos": (1010, 246),
-    "cor_dica": (125, 69, 52),
-}
 
 
 LAYOUT_POPUP = {
@@ -262,12 +239,6 @@ def carregar_fonte(caminho, tamanho, tamanho_reserva):
     return pygame.font.Font(None, tamanho_reserva)
 
 
-# Caixa de diálogo
-caixa_dialogo = escalar_para_largura(
-    caixa_dialogo, LARGURA_CAIXA
-)
-
-
 # Pergaminho de item
 pergaminho_coleta = carregar_imagem_opcional(
     CAMINHO_PERGAMINHO
@@ -297,22 +268,6 @@ else:
         width=6,
         border_radius=24,
     )
-
-
-LARGURA_TEXTO_CAIXA = (
-    caixa_dialogo.get_width()
-    - LAYOUT_CAIXA["texto_x"]
-    - LAYOUT_CAIXA["margem_direita"]
-)
-
-LINHAS_TEXTO_CAIXA = max(
-    1,
-    (
-        caixa_dialogo.get_height()
-        - LAYOUT_CAIXA["margem_inferior"]
-        - LAYOUT_CAIXA["texto_y"]
-    ) // LAYOUT_CAIXA["altura_linha"],
-)
 
 
 # Carrega os sprites dos coletáveis
@@ -372,14 +327,6 @@ fonte_item = carregar_fonte(
     CAMINHO_FONTE, 16, 26
 )
 
-fonte_nome = carregar_fonte(
-    CAMINHO_FONTE, 16, 26
-)
-
-fonte_dica = carregar_fonte(
-    CAMINHO_FONTE, 8, 16
-)
-
 fonte_popup_titulo = carregar_fonte(
     CAMINHO_FONTE, 8, 16
 )
@@ -400,8 +347,6 @@ interface_inventario = InterfaceInventario(
 )
 
 # Estado das animações
-progresso_dialogo = 0.0
-ultima_fala = None
 inventario_anterior = set()
 popup_item_id = None
 popup_frames = 0
@@ -755,288 +700,6 @@ def usar_queijo_manteiga():
     dialogo_aberto = True
 
 
-def paginar_dialogo(texto):
-
-    largura_maxima = LARGURA_TEXTO_CAIXA
-    max_linhas = LINHAS_TEXTO_CAIXA
-    linhas = []
-
-    for paragrafo in texto.splitlines():
-
-        if not paragrafo:
-            linhas.append("")
-            continue
-
-        linha_atual = ""
-
-        for palavra in paragrafo.split():
-
-            candidata = (
-                f"{linha_atual} {palavra}".strip()
-            )
-
-            if (
-                linha_atual
-                and fonte_item.size(candidata)[0]
-                > largura_maxima
-            ):
-                linhas.append(linha_atual)
-                linha_atual = palavra
-            else:
-                linha_atual = candidata
-
-        if linha_atual:
-            linhas.append(linha_atual)
-
-    return [
-        "\n".join(
-            linhas[inicio:inicio + max_linhas]
-        )
-        for inicio in range(
-            0, len(linhas), max_linhas
-        )
-    ]
-
-
-def normalizar_fala(fala):
-
-    if isinstance(fala, str):
-        fala = {"texto": fala}
-
-    chave = fala.get(
-        "personagem",
-        PERSONAGEM_PADRAO,
-    )
-
-    cadastro = personagens.get(chave, {})
-
-    return {
-        "texto": fala.get("texto") or "",
-        "nome": (
-            fala["nome"]
-            if "nome" in fala
-            else cadastro.get("nome")
-        ),
-        "retrato": (
-            fala["retrato"]
-            if "retrato" in fala
-            else cadastro.get("retrato")
-        ),
-    }
-
-
-def quebrar_texto(texto, fonte, largura_max):
-
-    linhas = []
-
-    for paragrafo in texto.split("\n"):
-
-        atual = ""
-
-        for palavra in paragrafo.split(" "):
-
-            tentativa = (
-                palavra
-                if not atual
-                else atual + " " + palavra
-            )
-
-            if (
-                not atual
-                or fonte.size(tentativa)[0]
-                <= largura_max
-            ):
-                atual = tentativa
-            else:
-                linhas.append(atual)
-                atual = palavra
-
-        linhas.append(atual)
-
-    return linhas
-
-
-def desenhar_dialogo(tela, aberto, fala_bruta):
-
-    global progresso_dialogo
-    global ultima_fala
-
-    if popup_item_id is not None:
-
-        progresso_dialogo = max(
-            0.0,
-            progresso_dialogo
-            - VELOCIDADE_ANIMACAO_DIALOGO,
-        )
-
-        return
-
-    if aberto and fala_bruta:
-
-        ultima_fala = normalizar_fala(
-            fala_bruta
-        )
-
-        progresso_dialogo = min(
-            1.0,
-            progresso_dialogo
-            + VELOCIDADE_ANIMACAO_DIALOGO,
-        )
-
-    else:
-
-        progresso_dialogo = max(
-            0.0,
-            progresso_dialogo
-            - VELOCIDADE_ANIMACAO_DIALOGO,
-        )
-
-    if (
-        progresso_dialogo <= 0
-        or ultima_fala is None
-    ):
-        return
-
-    fala = ultima_fala
-    layout = LAYOUT_CAIXA
-
-    superficie = caixa_dialogo.copy()
-    largura, altura = superficie.get_size()
-
-    retrato = carregar_imagem_opcional(
-        fala["retrato"]
-    )
-
-    if retrato is not None:
-
-        area_w, area_h = layout["retrato_tamanho"]
-
-        escala = min(
-            area_w / retrato.get_width(),
-            area_h / retrato.get_height(),
-        )
-
-        retrato = pygame.transform.smoothscale(
-            retrato,
-            (
-                max(
-                    1,
-                    int(retrato.get_width() * escala),
-                ),
-                max(
-                    1,
-                    int(retrato.get_height() * escala),
-                ),
-            ),
-        )
-
-        pos_x, pos_y = layout["retrato_pos"]
-
-        superficie.blit(
-            retrato,
-            retrato.get_rect(
-                center=(
-                    pos_x + area_w // 2,
-                    pos_y + area_h // 2,
-                )
-            ),
-        )
-
-    if fala["nome"]:
-
-        nome = fonte_nome.render(
-            fala["nome"],
-            False,
-            layout["cor_nome"],
-        )
-
-        superficie.blit(
-            nome,
-            nome.get_rect(
-                center=layout["nome_centro"]
-            ),
-        )
-
-    y_texto = layout["texto_y"]
-
-    for linha in quebrar_texto(
-        fala["texto"],
-        fonte_item,
-        LARGURA_TEXTO_CAIXA,
-    )[:LINHAS_TEXTO_CAIXA]:
-
-        imagem_linha = fonte_item.render(
-            linha,
-            False,
-            layout["cor_texto"],
-        )
-
-        x_linha = layout["texto_x"]
-
-        if layout["centralizar_texto"]:
-
-            x_linha += (
-                LARGURA_TEXTO_CAIXA
-                - imagem_linha.get_width()
-            ) // 2
-
-        superficie.blit(
-            imagem_linha,
-            (x_linha, y_texto),
-        )
-
-        y_texto += layout["altura_linha"]
-
-    if layout["dica"]:
-
-        dica = fonte_dica.render(
-            layout["dica"],
-            False,
-            layout["cor_dica"],
-        )
-
-        superficie.blit(
-            dica,
-            dica.get_rect(
-                midright=layout["dica_pos"]
-            ),
-        )
-
-    caixa_rect = superficie.get_rect(
-        midbottom=(WIDTH // 2, HEIGHT - 20)
-    )
-
-    if progresso_dialogo < 1.0:
-
-        reduzida = pygame.transform.smoothscale(
-            superficie,
-            (
-                largura,
-                max(
-                    1,
-                    int(altura * progresso_dialogo),
-                ),
-            ),
-        )
-
-        reduzida.set_alpha(
-            int(255 * progresso_dialogo)
-        )
-
-        tela.blit(
-            reduzida,
-            reduzida.get_rect(
-                midbottom=caixa_rect.midbottom
-            ),
-        )
-
-    else:
-
-        tela.blit(
-            superficie,
-            caixa_rect,
-        )
-
 
 def atualizar_popup_item():
 
@@ -1185,7 +848,7 @@ def desenhar_popup_item(tela):
 
     if descricao:
 
-        for linha in quebrar_texto(
+        for linha in sistema_dialogos.quebrar_texto(
             descricao,
             fonte_popup_texto,
             largura_texto,
@@ -1340,7 +1003,7 @@ while game_ativo:
                     usar_queijo_manteiga()
 
                 elif item and item.texto_releitura:
-                    dialogos_pendentes = paginar_dialogo(
+                    dialogos_pendentes = sistema_dialogos.paginar_dialogo(
                         item.texto_releitura
                     )
                     texto_dialogo = dialogos_pendentes.pop(0)
@@ -1723,10 +1386,11 @@ while game_ativo:
 
     desenhar_popup_item(janela)
 
-    desenhar_dialogo(
-        janela,
-        dialogo_aberto,
-        texto_dialogo,
+    sistema_dialogos.desenhar_dialogo(
+    janela,
+    dialogo_aberto,
+    texto_dialogo,
+    popup_item_id,
     )
 
     # Mapa
