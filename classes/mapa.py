@@ -61,14 +61,6 @@ class SistemaMapa:
             },
         ]
 
-        # Cenários que permitem abrir o mapa pela tecla M
-        self.cenas_com_atalho = {
-            "rua",
-            "mercado_sao_jose",
-            "cruz_patrao",
-            "jardim_botanico",
-        }
-
     # Abre o mapa
     def abrir(self):
         self.aberto = True
@@ -102,6 +94,17 @@ class SistemaMapa:
                 return destino
 
         return None
+
+    @staticmethod
+    def mapa_disponivel(jogador, cena, interacoes):
+        if cena != "rua":
+            return False
+
+        return any(
+            interacao.get("id") == "parada_onibus"
+            and jogador.rect.colliderect(interacao["area"])
+            for interacao in interacoes
+        )
 
     # Desenha o mapa e os comandos na tela
     def desenhar(self, tela):

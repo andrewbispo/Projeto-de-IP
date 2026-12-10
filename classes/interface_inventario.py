@@ -8,13 +8,23 @@ class InterfaceInventario:
         (120, 420), (300, 420), (480, 420),
     )
 
-    def __init__(self, largura_tela, altura_tela, sprites, fonte):
+    def __init__(
+        self,
+        largura_tela,
+        altura_tela,
+        sprites,
+        fonte,
+        fonte_hud=None,
+        fonte_tecla=None,
+    ):
         self.largura_tela = largura_tela
         self.altura_tela = altura_tela
         self.painel = pygame.image.load(
             "src/imagens/inventario_layout.png"
         ).convert_alpha()
         self.fonte = fonte
+        self.fonte_hud = fonte_hud or fonte
+        self.fonte_tecla = fonte_tecla or fonte
         self.inventario_aberto = False
         self.sprites = self._preparar_sprites(sprites)
 
@@ -153,3 +163,89 @@ class InterfaceInventario:
                 midleft=(texto_x, painel.centery)
             ),
         )
+
+    def _desenhar_hud(self, tela, y, texto, tecla):
+        imagem_texto = self.fonte_hud.render(
+            texto,
+            False,
+            (60, 35, 25),
+        )
+        imagem_tecla = self.fonte_tecla.render(
+            tecla,
+            False,
+            (60, 35, 25),
+        )
+        largura = max(160, imagem_texto.get_width() + 80)
+        painel = pygame.Rect(
+            self.largura_tela - largura - 20,
+            y,
+            largura,
+            54,
+        )
+
+        pygame.draw.rect(
+            tela,
+            (83, 53, 29),
+            painel.inflate(4, 4),
+            border_radius=8,
+        )
+        pygame.draw.rect(
+            tela,
+            (251, 228, 192),
+            painel,
+            border_radius=6,
+        )
+        pygame.draw.rect(
+            tela,
+            (150, 100, 55),
+            painel.inflate(-6, -6),
+            width=2,
+            border_radius=4,
+        )
+
+        area_tecla = pygame.Rect(
+            painel.left + 12,
+            painel.centery - 17,
+            34,
+            34,
+        )
+        pygame.draw.rect(
+            tela,
+            (83, 53, 29),
+            area_tecla.inflate(4, 4),
+            border_radius=6,
+        )
+        pygame.draw.rect(
+            tela,
+            (244, 194, 77),
+            area_tecla,
+            border_radius=4,
+        )
+        tela.blit(
+            imagem_tecla,
+            imagem_tecla.get_rect(center=area_tecla.center),
+        )
+        tela.blit(
+            imagem_texto,
+            imagem_texto.get_rect(
+                midleft=(area_tecla.right + 10, painel.centery)
+            ),
+        )
+
+    def desenhar_hud_interacao(self, tela, alvo):
+        if alvo is not None:
+            self._desenhar_hud(
+                tela,
+                20,
+                "INTERAGIR",
+                "E",
+            )
+
+    def desenhar_hud_mapa(self, tela, disponivel):
+        if disponivel:
+            self._desenhar_hud(
+                tela,
+                self.altura_tela - 74,
+                "MAPA",
+                "M",
+            )

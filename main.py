@@ -292,6 +292,8 @@ interface_inventario = InterfaceInventario(
     HEIGHT,
     sprites_inventario,
     fonte_item,
+    fonte_hud=fonte_item,
+    fonte_tecla=fonte_item,
 )
 
 # Estado das animações
@@ -397,7 +399,13 @@ def viajar_pelo_mapa(nome_cena):
         )
 
 # Procura o objeto mais próximo para interagir
-def interagir(jogador, interacoes, coletaveis):
+def interagir(
+    jogador,
+    interacoes,
+    coletaveis,
+    saidas=None,
+    saida_bloqueada=None,
+):
 
     mais_proximo = None
     distancia_min = None
@@ -414,6 +422,12 @@ def interagir(jogador, interacoes, coletaveis):
             coletavel.coletavel_no_chao
             and not coletavel.esta_coletado(jogador)
         )
+    )
+
+    alvos.extend(
+        (saida["area"], saida)
+        for saida in (saidas or [])
+        if saida is not saida_bloqueada
     )
 
     for area_objeto, alvo in alvos:
@@ -881,7 +895,12 @@ while game_ativo:
 
             elif (
                 evento.key == pygame.K_m
-                and cena in sistema_mapa.cenas_com_atalho
+                and cena in cenarios
+                and sistema_mapa.mapa_disponivel(
+                    jogador,
+                    cena,
+                    cenarios[cena]["interacoes"],
+                )
                 and not interface_inventario.inventario_aberto
                 and not dialogo_aberto
             ):
@@ -1147,6 +1166,27 @@ while game_ativo:
         if cena == "cruz_patrao":
             if fase_cruz.desenhar_frente(janela, jogador):
                 sistema_mapa.abrir()
+
+        if pode_mover:
+            alvo_interacao = interagir(
+                jogador,
+                info["interacoes"],
+                info["coletaveis"],
+                info["saidas"],
+                saida_bloqueada,
+            )
+            interface_inventario.desenhar_hud_interacao(
+                janela,
+                alvo_interacao,
+            )
+            interface_inventario.desenhar_hud_mapa(
+                janela,
+                sistema_mapa.mapa_disponivel(
+                    jogador,
+                    cena,
+                    info["interacoes"],
+                ),
+            )
 
         # Cutscene por cima da cena
         sistema_cutscenes.desenhar(janela)
