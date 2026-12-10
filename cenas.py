@@ -1,4 +1,3 @@
-
 import pygame
 from classes.coletavel import Coletavel
 from settings import HEIGHT, WIDTH
@@ -367,7 +366,22 @@ cutscene_onibus_mercado = [
     },
     {
         "tipo": "cutscene",
-        "imagem": "src/imagens/onibus_3.jpeg",
+        "imagem": "src/imagens/onibus_4.jpeg",
+        "texto": None,
+    },
+    {
+        "tipo": "cutscene",
+        "imagem": "src/imagens/onibus_5.jpeg",
+        "texto": None,
+    },
+    {
+        "tipo": "cutscene",
+        "imagem": "src/imagens/onibus_6.jpeg",
+        "texto": None,
+    },
+    {
+        "tipo": "cutscene",
+        "imagem": "src/imagens/onibus_6.jpeg",
         "texto": "Cheguei! Vou comprar algo que ela gosta.",
     },
 ]
