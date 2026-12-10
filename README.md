@@ -1,5 +1,5 @@
 # Pelas Ruas Que Andei
-## Resumo do jogo a ser adicionado posteriormente ==========================
+## Uma garota acorda uma tarde na casa de sua avó, mas não tem ninguém em casa. Agora, ela precisa seguir os passos de sua avó para trazê-la de volta para casa.
 
 ### Arquitetura do projeto
 Dividimos o código em vários arquivos para manter a organização.
@@ -41,8 +41,9 @@ Dividimos o código em vários arquivos para manter a organização.
 
 #### Tayná Rafaelly dos Santos
 * Implementação de NPC's interativos por meio de diálogo
+* Implementação da progressão e conclusão da história
 
-#### Problemas e erros
+### Problemas e erros
 * Maior erro: Pouca modulação deixando o main muito bagunçado. Nós tivemos que parar os trabalhos para arrumar o main.
 * A ideia inicial era muito grande, então tivemos dificuldade em fazer o jogo no tempo curto e tivemos que encurtar o jogo.
 * A maior lição foi que a organização e a comunicação da equipe é essencial.
