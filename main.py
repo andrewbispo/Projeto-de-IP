@@ -9,7 +9,7 @@ from classes.loja import Loja
 from player import Player
 from cenas import cenarios, personagens, descricoes_itens
 from settings import WIDTH, HEIGHT
-from cruz_do_patrao.fantasmas import Fantasma
+
 
 
 pygame.init()
@@ -106,46 +106,8 @@ mascaras_colisao = {
     if info.get("mascara_colisao")
 }
 
-
-# Imagens da Cruz do Patrão
-caminho_cruz = Path("cruz_do_patrao/imagens")
-
-fundo_cruz_noite = pygame.transform.scale(
-    pygame.image.load(
-        str(caminho_cruz / "Cruz_noite.png")
-    ).convert(),
-    (WIDTH, HEIGHT),
-)
-
-fundo_cruz_dia = pygame.transform.scale(
-    pygame.image.load(
-        str(caminho_cruz / "Cruz_dia.png")
-    ).convert(),
-    (WIDTH, HEIGHT),
-)
-
-monumento_cruz_noite = pygame.transform.scale(
-    pygame.image.load(
-        str(caminho_cruz / "Monumento_Cruz.png")
-    ).convert_alpha(),
-    (WIDTH, HEIGHT),
-)
-
-monumento_cruz_dia = pygame.transform.scale(
-    pygame.image.load(
-        str(caminho_cruz / "Monumento_Cruz_dia.png")
-    ).convert_alpha(),
-    (720, 550),
-)
-
-monumento_dia_rect = monumento_cruz_dia.get_rect(
-    topleft=(240, 50)
-)
-
-fonte_cruz = pygame.font.Font(
-    "src/fontes/PixelifySans.ttf",
-    30,
-)
+# Inicializa a fase da Cruz do Patrão
+fase_cruz = CruzDoPatrao()
 
 
 caixa_dialogo = pygame.image.load(
@@ -510,60 +472,6 @@ CENAS_COM_MAPA_ATALHO = {
 }
 
 
-# Estado da fase da Cruz do Patrão
-fantasmas_cruz = []
-
-tempo_cruz_inicio = None
-tempo_cruz_restante = 60
-TEMPO_FASE_CRUZ = 60
-
-cruz_ativa = False
-cruz_vitoria = False
-cruz_game_over = False
-cruz_saida_alcancada = False
-
-cruz_saida = pygame.Rect(540, 830, 120, 50)
-
-
-def iniciar_fase_cruz():
-
-    global fantasmas_cruz
-    global tempo_cruz_inicio
-    global tempo_cruz_restante
-    global cruz_ativa
-    global cruz_vitoria
-    global cruz_game_over
-    global cruz_saida_alcancada
-
-    fantasmas_cruz = [
-        Fantasma(230, 430, "branco"),
-        Fantasma(250, 720, "branco"),
-        Fantasma(400, 250, "branco"),
-
-        Fantasma(750, 380, "roxo"),
-        Fantasma(800, 720, "roxo"),
-        Fantasma(1050, 400, "roxo"),
-
-        Fantasma(600, 720, "azul"),
-        Fantasma(450, 360, "azul"),
-        Fantasma(60, 550, "azul"),
-
-        Fantasma(900, 430, "rosa"),
-        Fantasma(600, 350, "rosa"),
-        Fantasma(950, 780, "rosa"),
-    ]
-
-    jogador.lives = 3
-    jogador.invulnerable_until = 0
-
-    tempo_cruz_inicio = None
-    tempo_cruz_restante = TEMPO_FASE_CRUZ
-
-    cruz_ativa = False
-    cruz_vitoria = False
-    cruz_game_over = False
-    cruz_saida_alcancada = False
-
 
 def trocar_cena(nome_cena, spawn=None):
 
@@ -611,7 +519,7 @@ def trocar_cena(nome_cena, spawn=None):
             break
 
     if nome_cena == "cruz_patrao":
-        iniciar_fase_cruz()
+        fase_cruz.iniciar(jogador)
 
 
 def viajar_pelo_mapa(nome_cena):
@@ -832,26 +740,16 @@ def usar_queijo_manteiga():
     global texto_dialogo
 
     item_id = loja_queijo.item_id
+
     if not jogador.possui_item(item_id):
         return
 
-    if (
-        cena != "cruz_patrao"
-        or not cruz_ativa
-        or cruz_vitoria
-        or cruz_game_over
-    ):
+    if cena != "cruz_patrao":
         texto_dialogo = (
             "Só posso consumir o queijo durante a fase da Cruz do Patrão."
         )
-    elif not 1 < jogador.lives < 3:
-        texto_dialogo = (
-            "O queijo só pode ser consumido quando eu tiver 2 vidas."
-        )
     else:
-        jogador.lives += 2
-        jogador.remover_item(item_id)
-        texto_dialogo = "Queijo consumido! Ganhei 2 vidas."
+        texto_dialogo = fase_cruz.usar_queijo(jogador, item_id)
 
     interface_inventario.fechar()
     dialogo_aberto = True
@@ -1380,147 +1278,6 @@ def desenhar_popup_item(tela):
     )
 
 
-# Atualiza a fase da Cruz do Patrão
-def atualizar_fase_cruz():
-
-    global tempo_cruz_inicio
-    global tempo_cruz_restante
-    global cruz_ativa
-    global cruz_vitoria
-    global cruz_game_over
-
-    if cena != "cruz_patrao":
-        return
-
-    # O cronômetro só começa depois da cutscene de chegada
-    if (
-        tempo_cruz_inicio is None
-        and not dialogo_aberto
-        and not passos_ativos
-        and imagem_cutscene_atual is None
-    ):
-
-        tempo_cruz_inicio = pygame.time.get_ticks()
-        cruz_ativa = True
-
-    if (
-        not cruz_ativa
-        or cruz_vitoria
-        or cruz_game_over
-        or tempo_cruz_inicio is None
-    ):
-        return
-
-    # pausa o cronometro enquanto o inventario ou mapa estiver aberto
-    if interface_inventario.inventario_aberto or mapa_aberto:
-        tempo_cruz_inicio += relogio.get_time()
-        return
-    
-    tempo_decorrido = (
-        pygame.time.get_ticks()
-        - tempo_cruz_inicio
-    ) // 1000
-
-    tempo_cruz_restante = max(
-        0,
-        TEMPO_FASE_CRUZ - tempo_decorrido,
-    )
-
-    # Os fantasmas ficam parados enquanto uma tela do jogo está aberta
-    if not interface_inventario.inventario_aberto and not mapa_aberto:
-
-        for fantasma in fantasmas_cruz:
-
-            fantasma.move(
-                cenarios["cruz_patrao"]["paredes"]
-            )
-
-            if jogador.rect.colliderect(
-                fantasma.rect
-            ):
-                jogador.take_damage()
-
-    if jogador.lives <= 0:
-
-        jogador.lives = 0
-        cruz_game_over = True
-        cruz_ativa = False
-
-    elif tempo_cruz_restante <= 0:
-
-        fantasmas_cruz.clear()
-        cruz_vitoria = True
-        cruz_ativa = False
-
-
-def desenhar_hud_cruz():
-
-    texto_tempo = fonte_cruz.render(
-        f"AMANHECER: {tempo_cruz_restante}s",
-        True,
-        (255, 255, 255),
-    )
-
-    texto_vidas = fonte_cruz.render(
-        f"VIDAS: {max(0, jogador.lives)}",
-        True,
-        (255, 255, 255),
-    )
-
-    janela.blit(
-        texto_tempo,
-        (35, 30),
-    )
-
-    janela.blit(
-        texto_vidas,
-        (35, 70),
-    )
-
-    if cruz_vitoria:
-
-        mensagem = fonte_cruz.render(
-            "FASE CONCLUIDA!",
-            True,
-            (255, 240, 170),
-        )
-
-        janela.blit(
-            mensagem,
-            mensagem.get_rect(
-                center=(WIDTH // 2, 120)
-            ),
-        )
-
-        dica = fonte_comandos_mapa.render(
-            "Vá até a saída ou pressione M para abrir o mapa",
-            True,
-            (255, 255, 255),
-        )
-
-        janela.blit(
-            dica,
-            dica.get_rect(
-                center=(WIDTH // 2, 165)
-            ),
-        )
-
-    elif cruz_game_over:
-
-        mensagem = fonte_cruz.render(
-            "GAME OVER - PRESSIONE R",
-            True,
-            (255, 80, 80),
-        )
-
-        janela.blit(
-            mensagem,
-            mensagem.get_rect(
-                center=(WIDTH // 2, 120)
-            ),
-        )
-
-
 # Loop principal
 game_ativo = True
 
@@ -1603,10 +1360,10 @@ while game_ativo:
             elif (
                 cena == "cruz_patrao"
                 and evento.key == pygame.K_r
-                and cruz_game_over
+                and fase_cruz.cruz_game_over
             ):
 
-                iniciar_fase_cruz()
+                fase_cruz.iniciar(jogador)
 
                 posicionar_jogador(
                     jogador,
@@ -1649,7 +1406,7 @@ while game_ativo:
                 evento.key == pygame.K_TAB
                 and cena in cenarios
                 and not dialogo_aberto
-                and not cruz_game_over
+                and not fase_cruz.cruz_game_over
             ):
 
                 interface_inventario.alternar()
@@ -1693,7 +1450,7 @@ while game_ativo:
                 evento.key == pygame.K_e
                 and cena in cenarios
                 and not interface_inventario.inventario_aberto
-                and not cruz_game_over
+                and not fase_cruz.cruz_game_over
             ):
 
                 if passos_ativos:
@@ -1852,7 +1609,14 @@ while game_ativo:
 
         info = cenarios[cena]
 
-        atualizar_fase_cruz()
+        if cena == "cruz_patrao":
+            fase_cruz.atualizar(
+                jogador,
+                info["paredes"],
+                interface_inventario.inventario_aberto or mapa_aberto,
+                dialogo_aberto or bool(passos_ativos) or imagem_cutscene_atual is not None,
+                relogio.get_time()
+            )
 
         teclas = pygame.key.get_pressed()
 
@@ -1862,7 +1626,7 @@ while game_ativo:
             and not loja_queijo.aberta
             and not dialogo_aberto
             and not mapa_aberto
-            and not cruz_game_over
+            and not fase_cruz.cruz_game_over
         )
 
         if pode_mover:
@@ -1890,41 +1654,9 @@ while game_ativo:
 
         # Fundo
         if cena == "cruz_patrao":
-
-            if cruz_vitoria:
-                janela.blit(
-                    fundo_cruz_dia,
-                    (0, 0),
-                )
-            else:
-                janela.blit(
-                    fundo_cruz_noite,
-                    (0, 0),
-                )
-
-            # Camada de trás do monumento
-            if jogador.rect.bottom < 510:
-
-                if cruz_vitoria:
-
-                    janela.blit(
-                        monumento_cruz_dia,
-                        monumento_dia_rect,
-                    )
-
-                else:
-
-                    janela.blit(
-                        monumento_cruz_noite,
-                        (0, 0),
-                    )
-
+            fase_cruz.desenhar_fundo(janela, jogador)
         else:
-
-            janela.blit(
-                fundos[cena],
-                (0, 0),
-            )
+            janela.blit(fundos[cena], (0, 0))
 
         # Sobreposição dos móveis
         for area, base in info["sobreposicao"]:
@@ -1947,56 +1679,15 @@ while game_ativo:
 
         # Fantasmas
         if cena == "cruz_patrao":
-
-            for fantasma in fantasmas_cruz:
-                fantasma.draw(janela)
+            fase_cruz.desenhar_fantasmas(janela)
 
         # Personagem
         jogador.draw(janela)
 
         # Camada da frente do monumento
         if cena == "cruz_patrao":
-
-            if jogador.rect.bottom >= 510:
-
-                if cruz_vitoria:
-
-                    janela.blit(
-                        monumento_cruz_dia,
-                        monumento_dia_rect,
-                    )
-
-                else:
-
-                    janela.blit(
-                        monumento_cruz_noite,
-                        (0, 0),
-                    )
-
-            # Saída depois de amanhecer
-            if cruz_vitoria:
-
-                pygame.draw.polygon(
-                    janela,
-                    (255, 240, 170),
-                    [
-                        (600, 825),
-                        (580, 850),
-                        (592, 850),
-                        (592, 870),
-                        (608, 870),
-                        (608, 850),
-                        (620, 850),
-                    ],
-                )
-
-                if jogador.rect.colliderect(cruz_saida):
-                    cruz_saida_alcancada = True
-
-                if cruz_saida_alcancada:
-                    mapa_aberto = True
-
-            desenhar_hud_cruz()
+            if fase_cruz.desenhar_frente(janela, jogador):
+                mapa_aberto = True
 
         # Cutscene por cima da cena
         if imagem_cutscene_atual is not None:
