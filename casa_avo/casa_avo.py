@@ -217,10 +217,10 @@ coletaveis_quarto_avo = [
         item_id="cartao_vem",
         nome="Cartão VEM",
         imagem="src/sprites/coletaveis/vem_sprite.png",
-        posicao=(820, 480),
+        posicao=(480, 480),
         tamanho=(30, 30),
         rotacao=0,
-        area_interacao=retangulo(850, 540, 940, 620),
+        area_interacao=retangulo(440, 540, 520, 620),
         passos=[
             {
                 "tipo": "recompensa",
