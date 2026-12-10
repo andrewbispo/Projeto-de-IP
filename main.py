@@ -984,10 +984,9 @@ def preparar_proximo_passo(passos, jogador):
                 info.get("preservar_proporcao", False),
             )
 
-            # A música começa quando o jardim fica à noite.
+            # A música do jardim já está tocando; não reinicia ao anoitecer.
             if passo["cena"] == "jardim_botanico":
                 jardim_anoiteceu = True
-                faixa_musica_atual = None
 
         elif passo["tipo"] == "voltar_casa":
 
@@ -2068,8 +2067,8 @@ while game_ativo:
     # Controle das músicas
     faixa_desejada = faixas_musicais.get(cena)
 
-    # Música especial do jardim: só começa depois do anoitecer.
-    if cena == "jardim_botanico" and jardim_anoiteceu:
+    # Música especial do jardim: toca desde a chegada.
+    if cena == "jardim_botanico":
         faixa_desejada = (
             MUSICA_JARDIM,
             VOLUME_JARDIM,
