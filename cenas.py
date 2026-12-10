@@ -1,8 +1,125 @@
+from pathlib import Path
+
 import pygame
 
-from classes.npc import NPC
 from classes.coletavel import Coletavel
 from settings import HEIGHT, WIDTH
+
+
+class Morador:
+    DIRECOES = ("south", "south-east", "south-west")
+
+    def __init__(
+        self,
+        identificador,
+        nome,
+        pasta_sprites,
+        posicao,
+        area_interacao,
+        texto,
+        acao=None,
+        escala=1.7,
+        intervalo_ms=1800,
+        sequencia_direcoes=None,
+        fase=0,
+        passos=None,
+        visivel=True,
+    ):
+        self.identificador = identificador
+        self.nome = nome
+        self.pasta_sprites = pasta_sprites
+        self.posicao = pygame.Vector2(posicao)
+        self.area_interacao = area_interacao
+        self.texto = texto
+        self.acao = acao
+        self.passos = passos or []
+        self.visivel = visivel
+        self.conversou = False
+        self.escala = escala
+        self.intervalo_ms = intervalo_ms
+        self.sequencia_direcoes = sequencia_direcoes or (
+            "south",
+            "south",
+            "south",
+            "south-east",
+            "south",
+            "south-west",
+        )
+        if any(
+            direcao not in self.DIRECOES
+            for direcao in self.sequencia_direcoes
+        ):
+            raise ValueError(
+                "A sequência do Morador contém uma direção inválida."
+            )
+        self.direcao = "south"
+        self.indice_direcao = fase % len(
+            self.sequencia_direcoes
+        )
+        self.direcao = self.sequencia_direcoes[
+            self.indice_direcao
+        ]
+        self.proxima_mudanca = (
+            pygame.time.get_ticks() + intervalo_ms
+        )
+        self.sprites = None
+        self.area_colisao = pygame.Rect(
+            round(posicao[0] - 28),
+            round(posicao[1] - 34),
+            56,
+            34,
+        )
+
+    def carregar_sprites(self):
+        sprites = {}
+
+        for direcao in self.DIRECOES:
+            caminho = Path(self.pasta_sprites) / f"{direcao}.png"
+            imagem = pygame.image.load(str(caminho)).convert_alpha()
+            largura = max(1, round(imagem.get_width() * self.escala))
+            altura = max(1, round(imagem.get_height() * self.escala))
+            sprites[direcao] = pygame.transform.scale(
+                imagem,
+                (largura, altura),
+            )
+
+        self.sprites = sprites
+
+    def update(self):
+        agora = pygame.time.get_ticks()
+        if agora < self.proxima_mudanca:
+            return
+
+        self.indice_direcao = (
+            self.indice_direcao + 1
+        ) % len(self.sequencia_direcoes)
+        self.direcao = self.sequencia_direcoes[
+            self.indice_direcao
+        ]
+        self.proxima_mudanca = agora + self.intervalo_ms
+
+    def esta_ao_alcance(self, jogador):
+        return jogador.rect.colliderect(self.area_interacao)
+
+    def interagir(self, jogador):
+        if not self.esta_ao_alcance(jogador):
+            return None
+        return self.texto
+
+    def draw(self, tela):
+        if self.sprites is None:
+            raise RuntimeError(
+                f"Sprites do Morador {self.nome} não foram carregadas."
+            )
+
+        sprite = self.sprites[self.direcao]
+        retangulo = sprite.get_rect(
+            midbottom=(
+                round(self.posicao.x),
+                round(self.posicao.y),
+            )
+        )
+        tela.blit(sprite, retangulo)
 
 
 def retangulo(x1, y1, x2, y2):
@@ -16,7 +133,7 @@ personagens = {
     },
     "avo": {
         "nome": "Vovó",
-        "retrato": "src/imagens/avo.png",
+        "retrato": "src/sprites/npc avó/south.png",
     },
     "vendedor": {
         "nome": "Vendedor",
@@ -302,8 +419,8 @@ interacoes_rua = [
 ]
 
 
-npcs_mercado = [
-    NPC(
+moradores_mercado = [
+    Morador(
         identificador="vendedora",
         nome="Vendedora",
         pasta_sprites="src/sprites/npc vendedora",
@@ -321,7 +438,7 @@ npcs_mercado = [
         ),
         fase=0,
     ),
-    NPC(
+    Morador(
         identificador="homem_meia_noite",
         nome="Homem da Meia Noite",
         pasta_sprites="src/sprites/npc homem da meia noite",
@@ -338,7 +455,7 @@ npcs_mercado = [
         ),
         fase=1,
     ),
-    NPC(
+    Morador(
         identificador="cria_do_ibura",
         nome="Cria do Ibura",
         pasta_sprites="src/sprites/npc cria do ibura homem",
@@ -355,7 +472,7 @@ npcs_mercado = [
         ),
         fase=2,
     ),
-    NPC(
+    Morador(
         identificador="homem_charque",
         nome="Homem que vende charque",
         pasta_sprites="src/sprites/npc homem q vende caldo de cana ou peixe",
@@ -373,7 +490,7 @@ npcs_mercado = [
         ),
         fase=3,
     ),
-    NPC(
+    Morador(
         identificador="velhinha",
         nome="Velhinha",
         pasta_sprites="src/sprites/npc de velhinha",
@@ -390,7 +507,7 @@ npcs_mercado = [
         ),
         fase=4,
     ),
-    NPC(
+    Morador(
         identificador="gato",
         nome="Gato",
         pasta_sprites="src/sprites/npc gato",
@@ -408,7 +525,7 @@ npcs_mercado = [
         ),
         fase=5,
     ),
-    NPC(
+    Morador(
         identificador="guia_turistico",
         nome="Guia turístico",
         pasta_sprites="src/sprites/npc guia turístico",
@@ -426,7 +543,7 @@ npcs_mercado = [
         ),
         fase=1,
     ),
-    NPC(
+    Morador(
         identificador="senhora_simpatica",
         nome="Senhora simpática",
         pasta_sprites="src/sprites/npc senhora simpatica",
@@ -457,8 +574,11 @@ paredes_limites_destinos = [
 
 paredes_limites_jardim = [
     *paredes_limites_destinos,
-    retangulo(0, 0, WIDTH, 68),
-    retangulo(0, HEIGHT - 130, WIDTH, HEIGHT),
+    retangulo(0, 0, WIDTH, 505),
+    retangulo(0, HEIGHT - 110, WIDTH, HEIGHT),
+    retangulo(0, 505, 330, 620),
+    retangulo(330, 505, 500, 600),
+    retangulo(940, 505, WIDTH, 700),
 ]
 
 
@@ -568,6 +688,70 @@ cutscene_onibus_cruz_patrao = [
 ]
 
 
+IMAGEM_JARDIM_DIA = "src/imagens/jardim imagem nova de dia.jpeg"
+IMAGEM_JARDIM_NOITE = "src/imagens/jardim botânico noite.jpeg"
+
+
+dialogo_avo_jardim = [
+    {"tipo": "petalas", "ligadas": True},
+    {"tipo": "dialogo", "texto": {"personagem": "protagonista", "texto": "Vó! Procurei a senhora o dia todo. Eu tava com medo."}},
+    {"tipo": "dialogo", "texto": {"personagem": "avo", "texto": "Menina... tu atravessou a cidade sozinha atrás de mim?"}},
+    {"tipo": "dialogo", "texto": {"personagem": "protagonista", "texto": "A senhora não voltava. Achei que tinha acontecido alguma coisa."}},
+    {"tipo": "dialogo", "texto": {"personagem": "avo", "texto": "Desculpa. Hoje é aniversário da tua mãe, e eu não consegui te falar."}},
+    {"tipo": "dialogo", "texto": {"personagem": "protagonista", "texto": "Eu lembrei, vó. Só não sabia se podia falar dela."}},
+    {"tipo": "abraco", "morador": "avo_jardim"},
+    {"tipo": "dialogo", "texto": {"personagem": "avo", "texto": "Pode. Sempre. Vem cá, me dá um abraço."}},
+    {"tipo": "dialogo", "texto": {"personagem": "avo", "texto": "Plantei esse ipê quando ela nasceu. Todo ano venho contar pra ele como a gente tá."}},
+    {"tipo": "dialogo", "texto": {"personagem": "protagonista", "texto": "E o que a senhora contou esse ano?"}},
+    {"tipo": "dialogo", "texto": {"personagem": "avo", "texto": "Que eu tava com medo de não dar conta de te criar."}},
+    {"tipo": "dialogo", "texto": {"personagem": "protagonista", "texto": "A senhora dá conta. Só não precisa fazer isso sozinha. Eu tô aqui."}},
+    {"tipo": "anoitecer", "cena": "jardim_botanico"},
+    {"tipo": "dialogo", "texto": {"personagem": "avo", "texto": "Olha as luzes acendendo. Foi no Recife que eu aprendi a recomeçar."}},
+    {"tipo": "dialogo", "texto": {"personagem": "avo", "texto": "Chove, alaga, o calor aperta... e no outro dia tá todo mundo na rua de novo."}},
+    {"tipo": "dialogo", "texto": {"personagem": "avo", "texto": "No Mercado de São José eu comprava fruta com tua mãe. Na Cruz do Patrão ela morria de medo e fingia que não."}},
+    {"tipo": "dialogo", "texto": {"personagem": "avo", "texto": "Essa cidade guarda um pedaço dela em cada canto."}},
+    {"tipo": "dialogo", "texto": {"personagem": "protagonista", "texto": "Me leva em todos?"}},
+    {"tipo": "dialogo", "texto": {"personagem": "avo", "texto": "Levo. Um por um. Mas agora vamos pra casa."}},
+    {"tipo": "petalas", "ligadas": False},
+    {"tipo": "sumir_morador", "morador": "avo_jardim"},
+    {"tipo": "voltar_casa", "morador": "avo_casa"},
+    {"tipo": "dialogo", "texto": {"personagem": "avo", "texto": "Café passado, cuscuz no prato. Senta aqui pertinho de mim."}},
+    {"tipo": "dialogo", "texto": {"personagem": "protagonista", "texto": "Vó, como era a risada dela?"}},
+    {"tipo": "dialogo", "texto": {"personagem": "avo", "texto": "Alta. Ela começava a rir antes do fim da piada. Igualzinho a tu."}},
+    {"tipo": "dialogo", "texto": {"personagem": "protagonista", "texto": "Ano que vem a gente vai no ipê juntas?"}},
+    {"tipo": "dialogo", "texto": {"personagem": "avo", "texto": "Juntas. E dessa vez é tu quem conta pra ele como a gente tá."}},
+    {"tipo": "creditos"},
+]
+
+
+moradores_casa = [
+    Morador(
+        identificador="avo_casa",
+        nome="Vovó",
+        pasta_sprites="src/sprites/npc avó",
+        posicao=(760, 660),
+        area_interacao=retangulo(660, 590, 870, 750),
+        texto="Fica mais um pouquinho comigo, meu xodó.",
+        escala=2.2,
+        visivel=False,
+    ),
+]
+
+
+moradores_jardim = [
+    Morador(
+        identificador="avo_jardim",
+        nome="Vovó",
+        pasta_sprites="src/sprites/npc avó",
+        posicao=(770, 590),
+        area_interacao=retangulo(660, 520, 880, 690),
+        texto="",
+        escala=2.2,
+        passos=dialogo_avo_jardim,
+    ),
+]
+
+
 cenarios = {
     "casa": {
         "imagem": "src/imagens/casa.png",
@@ -575,6 +759,7 @@ cenarios = {
         "paredes": paredes_casa,
         "sobreposicao": sobreposicao_casa,
         "coletaveis": coletaveis_casa,
+        "moradores": moradores_casa,
         "interacoes": interacoes,
 
         "saidas": [
@@ -654,7 +839,7 @@ cenarios = {
                 coletavel_no_chao=True,
             ),
         ],
-        "npcs": npcs_mercado,
+        "moradores": moradores_mercado,
         "interacoes": [],
         "saidas": [],
         "cutscene_chegada": cutscene_onibus_mercado,
@@ -672,11 +857,14 @@ cenarios = {
     },
 
     "jardim_botanico": {
-        "imagem": "src/imagens/Jardim Botânico Dia.jpeg",
-        "spawn": (900, 690),
+        "imagem": IMAGEM_JARDIM_DIA,
+        "imagem_noite": IMAGEM_JARDIM_NOITE,
+        "preservar_proporcao": True,
+        "spawn": (560, 700),
         "paredes": paredes_limites_jardim,
         "sobreposicao": [],
         "coletaveis": [],
+        "moradores": moradores_jardim,
         "interacoes": [],
         "saidas": [],
     },
