@@ -13,6 +13,9 @@ Dividimos o código em vários arquivos para manter a organização.
 * fantasma.py - Faz as configurações dos fantamas da fase cruz do patrão
 * classe_exemplo.py - Faz as guarda as configurações de cada classe
 
+### Ferramentas utilizadas
+* pygame - Utilizado para montar o game loop, desenhar superfícies, gerenciar eventos e tratar colisões. 
+
 ### Autores
 
 #### Andrew Feitosa dos Santos Bispo
