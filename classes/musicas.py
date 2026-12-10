@@ -18,23 +18,13 @@ class SistemaMusicas:
         }
 
         self.faixa_atual = None
-        self.jardim_anoiteceu = False
-
-    def reiniciar_jardim(self):
-        self.jardim_anoiteceu = False
-
-    def anoitecer_jardim(self):
-        self.jardim_anoiteceu = True
 
     # Atualiza a música de acordo com o cenário
     def atualizar(self, cena, faixa_override=None):
 
         if faixa_override is not None:
             faixa_desejada = faixa_override
-        elif (
-            cena == "jardim_botanico"
-            and self.jardim_anoiteceu
-        ):
+        elif cena == "jardim_botanico":
             faixa_desejada = (
                 self.MUSICA_JARDIM,
                 self.VOLUME_JARDIM,

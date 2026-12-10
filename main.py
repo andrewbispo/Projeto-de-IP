@@ -355,9 +355,6 @@ def trocar_cena(nome_cena, spawn=None):
 
     cena = nome_cena
 
-    if nome_cena == "jardim_botanico":
-        sistema_musicas.reiniciar_jardim()
-
     jogador.definir_escala_cenario(
         cenarios[nome_cena].get("escala_personagem", 1.0)
     )
@@ -686,9 +683,6 @@ def preparar_proximo_passo(passos, jogador):
                 pygame.image.load(info["imagem_noite"]).convert(),
                 info.get("preservar_proporcao", False),
             )
-
-            if passo["cena"] == "jardim_botanico":
-                sistema_musicas.anoitecer_jardim()
 
         elif passo["tipo"] == "voltar_casa":
 
