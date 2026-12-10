@@ -394,13 +394,26 @@ def posicionar_jogador(jogador, nome_cena, spawn=None):
 
 # Variáveis do jogo
 cena = "inicio"
+
 faixas_musicais = {
     "inicio": ("src/audio/musica/musica_menu.mp3", 1.0),
     "casa": ("src/audio/musica/pluck.mp3", 0.6),
     "quarto_avo": ("src/audio/musica/pluck.mp3", 0.6),
-    "rua":  ("src/audio/musica/pluck.mp3", 0.6),
+    "rua": ("src/audio/musica/pluck.mp3", 0.6),
 }
+
+# Música do jardim (o arquivo está em src/audio/, fora da pasta musica/)
+MUSICA_JARDIM = "src/audio/jardim.mp3"
+VOLUME_JARDIM = 0.2  # 0.0 (mudo) a 1.0 (máximo); era 0.5
+
+# Trecho do jardim que será tocado em loop (em segundos)
+JARDIM_INICIO = 37    # 0:37
+JARDIM_FIM = 110      # 1:50
+
+# Estado da música do jardim
 faixa_musica_atual = None
+jardim_anoiteceu = False
+
 dialogo_aberto = False
 mapa_aberto = False
 saida_bloqueada = None
@@ -582,6 +595,7 @@ def trocar_cena(nome_cena, spawn=None):
     global dialogos_pendentes
     global passos_ativos
     global imagem_cutscene_atual
+    global jardim_anoiteceu
 
     if nome_cena not in cenarios:
         raise KeyError(
@@ -589,6 +603,10 @@ def trocar_cena(nome_cena, spawn=None):
         )
 
     cena = nome_cena
+
+    # Ao entrar novamente no jardim, ele começa no estado diurno.
+    if nome_cena == "jardim_botanico":
+        jardim_anoiteceu = False
 
     jogador.definir_escala_cenario(
         cenarios[nome_cena].get("escala_personagem", 1.0)
@@ -823,7 +841,7 @@ def verificar_saida(
     return None, None, None
 
 
-# Coloque o arquivo da música neste caminho
+# Música dos créditos
 MUSICA_FINAL = "src/audio/musica/pelas_ruas_que_andei.mp3"
 MUSICA_RESERVA = "src/audio/musica/pluck.mp3"
 
@@ -834,7 +852,7 @@ CREDITOS = [
     ("Felipe Alves Barbosa", "Trilha sonora, cenários e colisões"),
     ("Isabel Emily de Araújo Pereira", "Ambientes externos e inimigos"),
     ("Lays Vitória Santana de Barros", "Diálogos e interações"),
-    ("Tayná Rafaelly dos Santos", "Moradores e diálogos"),
+    ("Tayná Rafaelly dos Santos", "Transições entre cenários, colisões, diálogos e NPCs pontuais"),
     ("Obrigado por jogar!", "E obrigado, Recife."),
 ]
 
@@ -913,6 +931,8 @@ petalas_ativas = False
 def preparar_proximo_passo(passos, jogador):
 
     global petalas_ativas
+    global jardim_anoiteceu
+    global faixa_musica_atual
 
     while passos:
 
@@ -958,10 +978,16 @@ def preparar_proximo_passo(passos, jogador):
         elif passo["tipo"] == "anoitecer":
 
             info = cenarios[passo["cena"]]
+
             fundos[passo["cena"]] = ajustar_fundo(
                 pygame.image.load(info["imagem_noite"]).convert(),
                 info.get("preservar_proporcao", False),
             )
+
+            # A música começa quando o jardim fica à noite.
+            if passo["cena"] == "jardim_botanico":
+                jardim_anoiteceu = True
+                faixa_musica_atual = None
 
         elif passo["tipo"] == "voltar_casa":
 
@@ -1588,7 +1614,7 @@ def atualizar_fase_cruz():
     if interface_inventario.inventario_aberto or mapa_aberto:
         tempo_cruz_inicio += relogio.get_time()
         return
-    
+
     tempo_decorrido = (
         pygame.time.get_ticks()
         - tempo_cruz_inicio
@@ -2039,21 +2065,60 @@ while game_ativo:
                                 texto_dialogo = alvo["texto"]
                                 dialogo_aberto = True
 
+    # Controle das músicas
     faixa_desejada = faixas_musicais.get(cena)
+
+    # Música especial do jardim: só começa depois do anoitecer.
+    if cena == "jardim_botanico" and jardim_anoiteceu:
+        faixa_desejada = (
+            MUSICA_JARDIM,
+            VOLUME_JARDIM,
+        )
+
     if creditos.ativo:
         faixa_desejada = musica_final()
 
     if faixa_desejada != faixa_musica_atual:
+
         if faixa_musica_atual is not None:
             pygame.mixer.music.stop()
 
         if faixa_desejada is not None:
             caminho_musica, volume_musica = faixa_desejada
-            pygame.mixer.music.load(caminho_musica)
-            pygame.mixer.music.set_volume(volume_musica)
-            pygame.mixer.music.play(-1)
+
+            # Se o arquivo não existir, o jogo continua sem música
+            # e o erro aparece só como aviso no terminal.
+            try:
+                pygame.mixer.music.load(caminho_musica)
+                pygame.mixer.music.set_volume(volume_musica)
+
+                if caminho_musica == MUSICA_JARDIM:
+                    # toca só o trecho; o loop é feito logo abaixo
+                    pygame.mixer.music.play(start=JARDIM_INICIO)
+                else:
+                    pygame.mixer.music.play(-1)
+            except pygame.error as erro:
+                print(
+                    f"Não foi possível tocar {caminho_musica}: {erro}"
+                )
 
         faixa_musica_atual = faixa_desejada
+
+    # Loop do trecho do jardim (de JARDIM_INICIO até JARDIM_FIM)
+    if (
+        faixa_musica_atual is not None
+        and faixa_musica_atual[0] == MUSICA_JARDIM
+    ):
+        duracao_trecho_ms = (JARDIM_FIM - JARDIM_INICIO) * 1000
+
+        if (
+            not pygame.mixer.music.get_busy()
+            or pygame.mixer.music.get_pos() >= duracao_trecho_ms
+        ):
+            try:
+                pygame.mixer.music.play(start=JARDIM_INICIO)
+            except pygame.error:
+                pass
 
     # Tela inicial
     if cena == "inicio":
