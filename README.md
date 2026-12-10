@@ -4,12 +4,14 @@
 ### Arquitetura do projeto
 Dividimos o código em vários arquivos para manter a organização.
 * cenas.py - Adiciona colisões das cenas e define a posição de cada item.
-* enemy.py - Cria a classe inimigo com dois tipos: o que segue o jogador e o que patrulha. Faz também a colisão dos inimigos com as paredes.
+* enemy.py - Cria a classe inimigo com dois tipos: o que segue o jogador e o que patrulha. Faz também a colisão dos inimigos com as paredes. (acabou por não ser utilizado mas não tiramos do código.)
 * player.py - Cria a classe jogador com a movimentação e o dano ao entrar em contato com o inimigo.
 * settings.py - Armazena as principais configurações do jogo como as configurações básicas do jogador e do inimigo.
 * window.py - Armazena as configutações da tela do jogo
 * main.py - Faz o fluxo principal do jogo. 
-
+* nome_fase.py - Coloca barreiras e itens dentro de cada cenário.
+* fantasma.py - Faz as configurações dos fantamas da fase cruz do patrão
+* classe_exemplo.py - Faz as guarda as configurações de cada classe
 
 ### Autores
 

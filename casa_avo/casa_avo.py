@@ -213,6 +213,7 @@ coletaveis_quarto_avo = [
             },
         ],
     ),
+    
     Coletavel(
         item_id="cartao_vem",
         nome="Cartão VEM",
