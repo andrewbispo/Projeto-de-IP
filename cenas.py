@@ -487,11 +487,12 @@ cenarios = {
     },
 
     "mercado_sao_jose": {
-        "imagem": "src/imagens/Mercado São José Dentro.jpg",
+        "imagem": "src/imagens/Mercado_Sao_Jose.jpg",
         "preservar_proporcao": True,
         "escala_personagem": 0.75,
-        "mascara_colisao": "src/imagens/mascara_mercado.png",
-        "spawn": (600, 800),
+        "escala_colisao_personagem": 0.7,
+        "mascara_colisao": "src/imagens/Mercado_Sao_Jose_Mascara.png",
+        "spawn": (977, 405),
         "paredes": paredes_limites_destinos,
         "sobreposicao": [],
         "coletaveis": [
@@ -499,11 +500,11 @@ cenarios = {
                 item_id="queijo_manteiga",
                 nome="Queijo de manteiga",
                 imagem="src/sprites/coletaveis/queijo_manteiga.png",
-                posicao=(0, 0),
+                posicao=(300, 300),
                 tamanho=(64, 64),
                 rotacao=0,
-                area_interacao=retangulo(0, 0, 1, 1),
-                coletavel_no_chao=False,
+                area_interacao=retangulo(260, 260, 340, 340),
+                coletavel_no_chao=True,
             ),
         ],
         "interacoes": [

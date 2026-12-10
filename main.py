@@ -587,6 +587,12 @@ def trocar_cena(nome_cena, spawn=None):
     jogador.definir_escala_cenario(
         cenarios[nome_cena].get("escala_personagem", 1.0)
     )
+    jogador.definir_escala_colisao(
+        cenarios[nome_cena].get(
+            "escala_colisao_personagem",
+            1.0,
+        )
+    )
 
     loja_queijo.fechar()
 
