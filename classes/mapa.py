@@ -97,6 +97,9 @@ class SistemaMapa:
 
     @staticmethod
     def mapa_disponivel(jogador, cena, interacoes):
+        if cena == "mercado_sao_jose":
+            return True
+
         if cena != "rua":
             return False
 
