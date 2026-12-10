@@ -300,7 +300,7 @@ class CruzDoPatrao:
             )
         elif jogador.lives < 1:
             mensagem = (
-                "O queijo só pode ser consumido quando eu tiver mais de 1 vida."
+                "O queijo só pode ser consumido quando eu tiver pelo menos 1 vida."
             )
         else:
             jogador.lives += 2
