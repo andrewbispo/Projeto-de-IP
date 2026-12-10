@@ -1,5 +1,5 @@
 from classes.coletavel import Coletavel
-from classes.npc import NPC
+from classes.npc import Morador
 
 
 # Cutscene de chegada ao Mercado de São José
@@ -52,9 +52,9 @@ cutscene_onibus_mercado = [
 ]
 
 
-def criar_npcs(retangulo):
+def criar_moradores(retangulo):
     return [
-        NPC(
+        Morador(
             identificador="vendedora",
             nome="Vendedora",
             pasta_sprites="src/sprites/npc vendedora",
@@ -72,7 +72,7 @@ def criar_npcs(retangulo):
             ),
             fase=0,
         ),
-        NPC(
+        Morador(
             identificador="homem_meia_noite",
             nome="Homem da Meia Noite",
             pasta_sprites="src/sprites/npc homem da meia noite",
@@ -89,7 +89,7 @@ def criar_npcs(retangulo):
             ),
             fase=1,
         ),
-        NPC(
+        Morador(
             identificador="cria_do_ibura",
             nome="Cria do Ibura",
             pasta_sprites="src/sprites/npc cria do ibura homem",
@@ -106,7 +106,7 @@ def criar_npcs(retangulo):
             ),
             fase=2,
         ),
-        NPC(
+        Morador(
             identificador="homem_charque",
             nome="Homem que vende charque",
             pasta_sprites="src/sprites/npc homem q vende caldo de cana ou peixe",
@@ -124,7 +124,7 @@ def criar_npcs(retangulo):
             ),
             fase=3,
         ),
-        NPC(
+        Morador(
             identificador="velhinha",
             nome="Velhinha",
             pasta_sprites="src/sprites/npc de velhinha",
@@ -141,7 +141,7 @@ def criar_npcs(retangulo):
             ),
             fase=4,
         ),
-        NPC(
+        Morador(
             identificador="gato",
             nome="Gato",
             pasta_sprites="src/sprites/npc gato",
@@ -159,7 +159,7 @@ def criar_npcs(retangulo):
             ),
             fase=5,
         ),
-        NPC(
+        Morador(
             identificador="guia_turistico",
             nome="Guia turístico",
             pasta_sprites="src/sprites/npc guia turístico",
@@ -177,7 +177,7 @@ def criar_npcs(retangulo):
             ),
             fase=1,
         ),
-        NPC(
+        Morador(
             identificador="senhora_simpatica",
             nome="Senhora simpática",
             pasta_sprites="src/sprites/npc senhora simpatica",
@@ -222,7 +222,7 @@ def criar_mercado(retangulo, paredes_limites_destinos):
                 coletavel_no_chao=True,
             ),
         ],
-        "npcs": criar_npcs(retangulo),
+        "moradores": criar_moradores(retangulo),
         "interacoes": [],
         "saidas": [],
         "cutscene_chegada": cutscene_onibus_mercado,

@@ -18,7 +18,7 @@ personagens = {
     },
     "avo": {
         "nome": "Vovó",
-        "retrato": "src/imagens/avo.png",
+        "retrato": "src/sprites/npc avó/south.png",
     },
     "vendedor": {
         "nome": "Vendedor",

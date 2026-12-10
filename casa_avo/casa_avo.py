@@ -1,6 +1,7 @@
 
 import pygame
 from classes.coletavel import Coletavel
+from classes.npc import Morador
 
 
 def retangulo(x1, y1, x2, y2):
@@ -275,6 +276,21 @@ interacoes_rua = [
     },
 ]
 
+
+moradores_casa = [
+    Morador(
+        identificador="avo_casa",
+        nome="Vovó",
+        pasta_sprites="src/sprites/npc avó",
+        posicao=(760, 660),
+        area_interacao=retangulo(660, 590, 870, 750),
+        texto="Fica mais um pouquinho comigo, meu xodó.",
+        escala=2.2,
+        visivel=False,
+    ),
+]
+
+
 # Configurações da casa
 casa = {
     "imagem": "src/imagens/casa.png",
@@ -283,6 +299,7 @@ casa = {
     "sobreposicao": sobreposicao_casa,
     "coletaveis": coletaveis_casa,
     "interacoes": interacoes,
+    "moradores": moradores_casa,
 
     "saidas": [
         {

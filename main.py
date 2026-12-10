@@ -1,10 +1,11 @@
+import random
 import pygame
 from sys import exit
 from pathlib import Path
 
 from classes.coletavel import Coletavel
 from classes.interface_inventario import InterfaceInventario
-from classes.npc import NPC
+from classes.npc import Morador
 from classes.loja import Loja
 from classes.cachorro import Cachorro
 from player import Player
@@ -228,8 +229,8 @@ else:
 for info in cenarios.values():
     for item in info["coletaveis"]:
         item.carregar_sprite()
-    for npc in info.get("npcs", []):
-        npc.carregar_sprites()
+    for morador in info.get("moradores", []):
+        morador.carregar_sprites()
 
 
 sprites_inventario = {}
@@ -404,7 +405,9 @@ def viajar_pelo_mapa(nome_cena):
     if sistema_cutscenes.iniciar_chegada(nome_cena, cenarios):
 
         texto_dialogo, dialogo_aberto = sistema_cutscenes.proximo_passo(
-            jogador, itens_por_id
+            jogador,
+            itens_por_id,
+            preparar_proximo_passo,
         )
 
 # Procura o objeto mais próximo para interagir
@@ -414,7 +417,7 @@ def interagir(
     coletaveis,
     saidas=None,
     saida_bloqueada=None,
-    npcs=None,
+    moradores=None,
 ):
 
     mais_proximo = None
@@ -441,8 +444,9 @@ def interagir(
     )
 
     alvos.extend(
-        (npc.area_interacao, npc)
-        for npc in (npcs or [])
+        (morador.area_interacao, morador)
+        for morador in (moradores or [])
+        if morador.visivel
     )
 
     for area_objeto, alvo in alvos:
@@ -539,6 +543,181 @@ def verificar_saida(
     return None, None, None
 
 
+# Coloque o arquivo da música neste caminho
+MUSICA_FINAL = "src/audio/musica/pelas_ruas_que_andei.mp3"
+MUSICA_RESERVA = "src/audio/musica/pluck.mp3"
+
+CREDITOS = [
+    ("PELAS RUAS QUE ANDEI", ""),
+    ("Andrew Feitosa dos Santos Bispo", "Arte, personagem, colisões e coletáveis"),
+    ("Camilla de Menezes Cardoso da Silva", "Movimentação, inimigos e inventário"),
+    ("Felipe Alves Barbosa", "Trilha sonora, cenários e colisões"),
+    ("Isabel Emily de Araújo Pereira", "Ambientes externos e inimigos"),
+    ("Lays Vitória Santana de Barros", "Diálogos e interações"),
+    ("Tayná Rafaelly dos Santos", "Moradores e diálogos"),
+    ("Obrigado por jogar!", "E obrigado, Recife."),
+]
+
+
+def musica_final():
+    caminho = MUSICA_FINAL if Path(MUSICA_FINAL).exists() else MUSICA_RESERVA
+    return (caminho, 0.8)
+
+
+class Creditos:
+    VELOCIDADE = 55  # pixels por segundo
+
+    def __init__(self):
+        self.inicio = None
+        self.fonte_nome = pygame.font.Font("src/fontes/PressStart2P-Regular.ttf", 22)
+        self.fonte_funcao = pygame.font.Font("src/fontes/PressStart2P-Regular.ttf", 14)
+
+    @property
+    def ativo(self):
+        return self.inicio is not None
+
+    def comecar(self):
+        self.inicio = pygame.time.get_ticks()
+
+    def _escrever(self, tela, fonte, texto, y, cor):
+        imagem = fonte.render(texto, False, cor)
+        tela.blit(imagem, imagem.get_rect(center=(WIDTH // 2, y)))
+
+    def desenhar(self, tela):
+        if not self.ativo:
+            return
+
+        tempo = (pygame.time.get_ticks() - self.inicio) / 1000
+
+        # a casa vai escurecendo aos poucos antes de os nomes subirem
+        veu = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
+        veu.fill((8, 10, 30, min(225, int(tempo * 55))))
+        tela.blit(veu, (0, 0))
+
+        topo = HEIGHT - max(0, tempo - 4) * self.VELOCIDADE
+        ultimo = topo + (len(CREDITOS) - 1) * 130
+        # o agradecimento para no meio da tela
+        topo += max(0, HEIGHT // 2 - ultimo)
+
+        for indice, (nome, funcao) in enumerate(CREDITOS):
+            y = topo + indice * 130
+            self._escrever(tela, self.fonte_nome, nome, y, (255, 226, 150))
+            self._escrever(tela, self.fonte_funcao, funcao, y + 38, (240, 240, 240))
+
+        if ultimo <= HEIGHT // 2:
+            self._escrever(tela, self.fonte_funcao, "ENTER para sair", HEIGHT - 50, (170, 170, 190))
+
+
+class Petalas:
+    """Flores do ipê caindo durante o reencontro."""
+
+    def __init__(self, quantidade=45):
+        self.petalas = [
+            (random.randrange(WIDTH), random.randrange(110, 780), random.uniform(25, 60))
+            for _ in range(quantidade)
+        ]
+
+    def desenhar(self, tela):
+        tempo = pygame.time.get_ticks() / 1000
+        for x, y, queda in self.petalas:
+            novo_y = 110 + (y - 110 + tempo * queda) % 670
+            novo_x = (x + tempo * 14) % WIDTH
+            pygame.draw.ellipse(tela, (255, 214, 40), (novo_x, novo_y, 9, 6))
+
+
+creditos = Creditos()
+petalas = Petalas()
+petalas_ativas = False
+
+
+def preparar_proximo_passo(passos, jogador):
+
+    global petalas_ativas
+
+    while passos:
+
+        passo = passos.pop(0)
+
+        if passo["tipo"] == "recompensa":
+
+            coletavel = itens_por_id.get(passo["item"])
+            if coletavel is None:
+                jogador.adicionar_item(passo["item"])
+            else:
+                coletavel.conceder_recompensa(jogador)
+
+            return passos, "", False, None
+
+        elif passo["tipo"] == "sumir_morador":
+
+            for info in cenarios.values():
+                for morador in info.get("moradores", []):
+                    if morador.identificador == passo["morador"]:
+                        morador.visivel = False
+
+        elif passo["tipo"] == "petalas":
+
+            petalas_ativas = passo["ligadas"]
+
+        elif passo["tipo"] == "abraco":
+
+            # a avó chega bem pertinho da neta
+            for info in cenarios.values():
+                for morador in info.get("moradores", []):
+                    if morador.identificador == passo["morador"]:
+                        morador.posicao.update(
+                            jogador.rect.centerx - 52,
+                            jogador.rect.bottom - 4,
+                        )
+            jogador.direcao = "esquerda"
+
+        elif passo["tipo"] == "creditos":
+
+            creditos.comecar()
+
+        elif passo["tipo"] == "anoitecer":
+
+            info = cenarios[passo["cena"]]
+            fundos[passo["cena"]] = ajustar_fundo(
+                pygame.image.load(info["imagem_noite"]).convert(),
+                info.get("preservar_proporcao", False),
+            )
+
+        elif passo["tipo"] == "voltar_casa":
+
+            trocar_cena("casa")
+
+            for morador in cenarios["casa"]["moradores"]:
+                if morador.identificador == passo["morador"]:
+                    morador.visivel = True
+                    # as duas ficam lado a lado
+                    jogador.rect.midbottom = (
+                        round(morador.posicao.x) + 55,
+                        round(morador.posicao.y),
+                    )
+                    jogador.direcao = "esquerda"
+
+        elif passo["tipo"] == "cutscene":
+
+            texto = passo.get("texto") or ""
+
+            return (
+                passos,
+                texto,
+                True,
+                passo.get("imagem"),
+            )
+
+        else:
+
+            return (
+                passos,
+                passo["texto"],
+                True,
+                None,
+            )
+
+    return [], "", False, None
 
 def usar_queijo_manteiga():
     global dialogo_aberto
@@ -811,6 +990,15 @@ while game_ativo:
         if evento.type == pygame.QUIT:
             game_ativo = False
 
+        # Durante os créditos, só dá para sair
+        if creditos.ativo:
+            if evento.type == pygame.KEYDOWN and evento.key in (
+                pygame.K_RETURN,
+                pygame.K_ESCAPE,
+            ):
+                game_ativo = False
+            continue
+
         # Cliques na tela
         if evento.type == pygame.MOUSEBUTTONDOWN:
 
@@ -946,7 +1134,9 @@ while game_ativo:
                 if sistema_cutscenes.passos_ativos:
 
                     texto_dialogo, dialogo_aberto = sistema_cutscenes.proximo_passo(
-                        jogador, itens_por_id
+                        jogador,
+                        itens_por_id,
+                        preparar_proximo_passo,
                     )
 
                 elif dialogos_pendentes:
@@ -972,7 +1162,9 @@ while game_ativo:
                 if sistema_cutscenes.passos_ativos:
 
                     texto_dialogo, dialogo_aberto = sistema_cutscenes.proximo_passo(
-                        jogador, itens_por_id
+                        jogador,
+                        itens_por_id,
+                        preparar_proximo_passo,
                     )
 
                 elif dialogo_aberto:
@@ -1017,14 +1209,24 @@ while game_ativo:
                             jogador,
                             info["interacoes"],
                             info["coletaveis"],
-                            npcs=info.get("npcs", []),
+                            moradores=info.get("moradores", []),
                         )
 
-                        if isinstance(alvo, NPC):
+                        if isinstance(alvo, Morador):
 
                             if alvo.acao == "loja_queijo":
 
                                 loja_queijo.abrir()
+
+                            elif alvo.passos and not alvo.conversou:
+
+                                alvo.conversou = True
+                                sistema_cutscenes.iniciar(alvo.passos)
+                                texto_dialogo, dialogo_aberto = sistema_cutscenes.proximo_passo(
+                                    jogador,
+                                    itens_por_id,
+                                    preparar_proximo_passo,
+                                )
 
                             else:
 
@@ -1043,7 +1245,9 @@ while game_ativo:
                                 sistema_cutscenes.iniciar(alvo.passos)
 
                                 texto_dialogo, dialogo_aberto = sistema_cutscenes.proximo_passo(
-                                    jogador, itens_por_id
+                                    jogador,
+                                    itens_por_id,
+                                    preparar_proximo_passo,
                                 )
 
                             else:
@@ -1081,7 +1285,9 @@ while game_ativo:
                                     sistema_cutscenes.iniciar(alvo["passos"])
 
                                     texto_dialogo, dialogo_aberto = sistema_cutscenes.proximo_passo(
-                                        jogador, itens_por_id
+                                        jogador,
+                                        itens_por_id,
+                                        preparar_proximo_passo,
                                     )
 
                             else:
@@ -1090,7 +1296,10 @@ while game_ativo:
                                 dialogo_aberto = True
 
     # Atualiza a música do cenário
-    sistema_musicas.atualizar(cena)
+    sistema_musicas.atualizar(
+        cena,
+        musica_final() if creditos.ativo else None,
+    )
 
     # Tela inicial
     if cena == "inicio":
@@ -1123,6 +1332,7 @@ while game_ativo:
             and not dialogo_aberto
             and not sistema_mapa.aberto
             and not (cena == "cruz_patrao" and fase_cruz.cruz_game_over)
+            and not creditos.ativo
         )
 
         if cena == "rua" and pode_mover:
@@ -1135,8 +1345,9 @@ while game_ativo:
                 info["paredes"],
                 mascaras_colisao.get(cena),
                 [
-                    npc.area_colisao
-                    for npc in info.get("npcs", [])
+                    morador.area_colisao
+                    for morador in info.get("moradores", [])
+                    if morador.visivel
                 ],
             )
 
@@ -1155,8 +1366,8 @@ while game_ativo:
 
         jogador.update()
 
-        for npc in info.get("npcs", []):
-            npc.update()
+        for morador in info.get("moradores", []):
+            morador.update()
 
         # Fundo
         if cena == "cruz_patrao":
@@ -1183,8 +1394,12 @@ while game_ativo:
                 jogador,
             )
 
-        for npc in info.get("npcs", []):
-            npc.draw(janela)
+        for morador in info.get("moradores", []):
+            if morador.visivel:
+                morador.draw(janela)
+
+        if petalas_ativas and cena == "jardim_botanico":
+            petalas.desenhar(janela)
 
         # Fantasmas
         if cena == "cruz_patrao":
@@ -1211,7 +1426,7 @@ while game_ativo:
                 info["coletaveis"],
                 info["saidas"],
                 saida_bloqueada,
-                info.get("npcs", []),
+                info.get("moradores", []),
             )
             interface_inventario.desenhar_hud_interacao(
                 janela,
@@ -1244,7 +1459,9 @@ while game_ativo:
     ):
 
         texto_dialogo, dialogo_aberto = sistema_cutscenes.proximo_passo(
-            jogador, itens_por_id
+            jogador,
+            itens_por_id,
+            preparar_proximo_passo,
         )
 
     desenhar_popup_item(janela)
@@ -1269,6 +1486,8 @@ while game_ativo:
         janela,
         jogador,
     )
+
+    creditos.desenhar(janela)
 
     pygame.display.flip()
     relogio.tick(60)

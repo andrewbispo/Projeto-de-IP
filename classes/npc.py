@@ -112,3 +112,39 @@ class NPC:
             )
         )
         tela.blit(sprite, retangulo)
+
+
+class Morador(NPC):
+
+    def __init__(
+        self,
+        identificador,
+        nome,
+        pasta_sprites,
+        posicao,
+        area_interacao,
+        texto,
+        acao=None,
+        escala=1.7,
+        intervalo_ms=1800,
+        sequencia_direcoes=None,
+        fase=0,
+        passos=None,
+        visivel=True,
+    ):
+        super().__init__(
+            identificador,
+            nome,
+            pasta_sprites,
+            posicao,
+            area_interacao,
+            texto,
+            acao,
+            escala,
+            intervalo_ms,
+            sequencia_direcoes,
+            fase,
+        )
+        self.passos = passos or []
+        self.visivel = visivel
+        self.conversou = False

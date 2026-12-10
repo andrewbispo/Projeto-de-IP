@@ -15,9 +15,13 @@ class SistemaMusicas:
         self.faixa_atual = None
 
     # Atualiza a música de acordo com o cenário
-    def atualizar(self, cena):
+    def atualizar(self, cena, faixa_override=None):
 
-        faixa_desejada = self.faixas.get(cena)
+        faixa_desejada = (
+            faixa_override
+            if faixa_override is not None
+            else self.faixas.get(cena)
+        )
 
         if faixa_desejada != self.faixa_atual:
 

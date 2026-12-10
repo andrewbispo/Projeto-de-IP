@@ -28,6 +28,9 @@ class SistemaCutscenes:
             for item in info["coletaveis"]:
                 passos.extend(item.passos)
 
+            for morador in info.get("moradores", []):
+                passos.extend(morador.passos)
+
             for passo in passos:
 
                 caminho = passo.get("imagem")
@@ -60,9 +63,27 @@ class SistemaCutscenes:
         return False
 
     # Avança para o próximo acontecimento
-    def proximo_passo(self, jogador, itens_por_id):
+    def proximo_passo(
+        self,
+        jogador,
+        itens_por_id,
+        processador=None,
+    ):
 
         if self.passos_ativos:
+
+            if processador is not None:
+                (
+                    self.passos_ativos,
+                    texto,
+                    aberto,
+                    imagem,
+                ) = processador(
+                    self.passos_ativos,
+                    jogador,
+                )
+                self.imagem_atual = imagem
+                return texto, aberto
 
             passo = self.passos_ativos.pop(0)
 
