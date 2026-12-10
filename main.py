@@ -355,6 +355,9 @@ def trocar_cena(nome_cena, spawn=None):
 
     cena = nome_cena
 
+    if nome_cena == "jardim_botanico":
+        sistema_musicas.reiniciar_jardim()
+
     jogador.definir_escala_cenario(
         cenarios[nome_cena].get("escala_personagem", 1.0)
     )
@@ -543,7 +546,7 @@ def verificar_saida(
     return None, None, None
 
 
-# Coloque o arquivo da música neste caminho
+# Música dos créditos
 MUSICA_FINAL = "src/audio/musica/pelas_ruas_que_andei.mp3"
 MUSICA_RESERVA = "src/audio/musica/pluck.mp3"
 
@@ -554,7 +557,7 @@ CREDITOS = [
     ("Felipe Alves Barbosa", "Trilha sonora, cenários e colisões"),
     ("Isabel Emily de Araújo Pereira", "Ambientes externos e inimigos"),
     ("Lays Vitória Santana de Barros", "Diálogos e interações"),
-    ("Tayná Rafaelly dos Santos", "Moradores e diálogos"),
+    ("Tayná Rafaelly dos Santos", "Transições entre cenários, colisões, diálogos e NPCs pontuais"),
     ("Obrigado por jogar!", "E obrigado, Recife."),
 ]
 
@@ -678,10 +681,14 @@ def preparar_proximo_passo(passos, jogador):
         elif passo["tipo"] == "anoitecer":
 
             info = cenarios[passo["cena"]]
+
             fundos[passo["cena"]] = ajustar_fundo(
                 pygame.image.load(info["imagem_noite"]).convert(),
                 info.get("preservar_proporcao", False),
             )
+
+            if passo["cena"] == "jardim_botanico":
+                sistema_musicas.anoitecer_jardim()
 
         elif passo["tipo"] == "voltar_casa":
 
