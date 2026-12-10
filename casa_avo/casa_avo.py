@@ -90,26 +90,6 @@ coletaveis_casa = [
             },
         ],
     ),
-
-    Coletavel(
-        item_id="cartao_vem",
-        nome="Cartão VEM",
-        imagem="src/sprites/coletaveis/vem_sprite.png",
-        posicao=(890, 480),
-        tamanho=(30, 30),
-        rotacao=0,
-        area_interacao=retangulo(850, 540, 940, 620),
-        passos=[
-            {
-                "tipo": "recompensa",
-                "item": "cartao_vem",
-            },
-            {
-                "tipo": "dialogo",
-                "texto": "Agora sim! Com o cartão VEM, eu posso pegar o ônibus.",
-            },
-        ],
-    ),
 ]
 
 
@@ -230,6 +210,25 @@ coletaveis_quarto_avo = [
             {
                 "tipo": "dialogo",
                 "texto": "Vou guardá-lo para ler com calma.",
+            },
+        ],
+    ),
+    Coletavel(
+        item_id="cartao_vem",
+        nome="Cartão VEM",
+        imagem="src/sprites/coletaveis/vem_sprite.png",
+        posicao=(820, 480),
+        tamanho=(30, 30),
+        rotacao=0,
+        area_interacao=retangulo(850, 540, 940, 620),
+        passos=[
+            {
+                "tipo": "recompensa",
+                "item": "cartao_vem",
+            },
+            {
+                "tipo": "dialogo",
+                "texto": "Agora sim! Com o cartão VEM, eu posso pegar o ônibus.",
             },
         ],
     ),
