@@ -21,12 +21,14 @@ class Player:
             self.rect.size,
             fill=True,
         )
+        self.offset_mascara_hitbox = (0, 0)
         self.estado = "parado"
         self.direcao = "baixo"
         self.inventario = set()
         self.lulacoins = 0
         self.coletaveis_coletados = set()
         self.escala_cenario = 1.0
+        self.escala_colisao = 1.0
         self.escala_sprite = self.SPRITE_SCALE
         self.sprites_originais = self.load_sprites()
         self.sprites = self.escalar_sprites(
@@ -76,6 +78,24 @@ class Player:
         self.sprites = self.escalar_sprites(
             self.sprites_originais,
             self.escala_sprite,
+        )
+
+    def definir_escala_colisao(self, escala):
+        if escala <= 0:
+            raise ValueError("A escala da colisão deve ser positiva.")
+        if escala == self.escala_colisao:
+            return
+
+        self.escala_colisao = escala
+        largura = max(1, round(self.rect.width * escala))
+        altura = max(1, round(self.rect.height * escala))
+        self.mascara_hitbox = pygame.Mask(
+            (largura, altura),
+            fill=True,
+        )
+        self.offset_mascara_hitbox = (
+            (self.rect.width - largura) // 2,
+            (self.rect.height - altura) // 2,
         )
 
     def load_sprites(self):
@@ -149,7 +169,10 @@ class Player:
                 )
                 colidiu_com_mascara = mascara_colisao.overlap(
                     self.mascara_hitbox,
-                    self.rect.topleft,
+                    (
+                        self.rect.x + self.offset_mascara_hitbox[0],
+                        self.rect.y + self.offset_mascara_hitbox[1],
+                    ),
                 ) is not None
 
                 if colidiu_com_parede or colidiu_com_mascara:
