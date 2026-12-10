@@ -146,6 +146,7 @@ class Player:
         paredes,
         eixo,
         mascara_colisao=None,
+        areas_npcs=None,
     ):
         if deslocamento == 0:
             return
@@ -167,6 +168,10 @@ class Player:
                     self.rect.colliderect(parede)
                     for parede in paredes
                 )
+                colidiu_com_npc = any(
+                    self.rect.colliderect(area)
+                    for area in (areas_npcs or [])
+                )
                 colidiu_com_mascara = mascara_colisao.overlap(
                     self.mascara_hitbox,
                     (
@@ -175,7 +180,11 @@ class Player:
                     ),
                 ) is not None
 
-                if colidiu_com_parede or colidiu_com_mascara:
+                if (
+                    colidiu_com_parede
+                    or colidiu_com_mascara
+                    or colidiu_com_npc
+                ):
                     if eixo == "x":
                         self.rect.x -= direcao
                     else:
@@ -188,6 +197,16 @@ class Player:
             self.rect.x += deslocamento
         else:
             self.rect.y += deslocamento
+
+        if any(
+            self.rect.colliderect(area)
+            for area in (areas_npcs or [])
+        ):
+            if eixo == "x":
+                self.rect.x -= deslocamento
+            else:
+                self.rect.y -= deslocamento
+            return
 
         for parede in paredes:
             if not self.rect.colliderect(parede):
@@ -204,7 +223,13 @@ class Player:
                 else:
                     self.rect.top = parede.bottom
 
-    def move(self, keys, walls, collision_mask=None):
+    def move(
+        self,
+        keys,
+        walls,
+        collision_mask=None,
+        areas_npcs=None,
+    ):
         dx = 0
         dy = 0
 
@@ -242,6 +267,7 @@ class Player:
                 walls,
                 "x",
                 collision_mask,
+                areas_npcs,
             )
 
         for _ in range(abs(dy)):
@@ -250,6 +276,7 @@ class Player:
                 walls,
                 "y",
                 collision_mask,
+                areas_npcs,
             )
 
     def activate_boost(self):

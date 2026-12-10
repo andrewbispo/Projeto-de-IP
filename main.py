@@ -4,6 +4,7 @@ from pathlib import Path
 
 from classes.coletavel import Coletavel
 from classes.interface_inventario import InterfaceInventario
+from classes.npc import NPC
 from classes.loja import Loja
 from classes.cachorro import Cachorro
 from player import Player
@@ -227,6 +228,8 @@ else:
 for info in cenarios.values():
     for item in info["coletaveis"]:
         item.carregar_sprite()
+    for npc in info.get("npcs", []):
+        npc.carregar_sprites()
 
 
 sprites_inventario = {}
@@ -411,6 +414,7 @@ def interagir(
     coletaveis,
     saidas=None,
     saida_bloqueada=None,
+    npcs=None,
 ):
 
     mais_proximo = None
@@ -434,6 +438,11 @@ def interagir(
         (saida["area"], saida)
         for saida in (saidas or [])
         if saida is not saida_bloqueada
+    )
+
+    alvos.extend(
+        (npc.area_interacao, npc)
+        for npc in (npcs or [])
     )
 
     for area_objeto, alvo in alvos:
@@ -1008,9 +1017,21 @@ while game_ativo:
                             jogador,
                             info["interacoes"],
                             info["coletaveis"],
+                            npcs=info.get("npcs", []),
                         )
 
-                        if isinstance(alvo, Coletavel):
+                        if isinstance(alvo, NPC):
+
+                            if alvo.acao == "loja_queijo":
+
+                                loja_queijo.abrir()
+
+                            else:
+
+                                texto_dialogo = alvo.interagir(jogador)
+                                dialogo_aberto = True
+
+                        elif isinstance(alvo, Coletavel):
 
                             if (
                                 alvo.passos
@@ -1113,6 +1134,10 @@ while game_ativo:
                 teclas,
                 info["paredes"],
                 mascaras_colisao.get(cena),
+                [
+                    npc.area_colisao
+                    for npc in info.get("npcs", [])
+                ],
             )
 
             if (
@@ -1129,6 +1154,9 @@ while game_ativo:
             jogador.estado = "parado"
 
         jogador.update()
+
+        for npc in info.get("npcs", []):
+            npc.update()
 
         # Fundo
         if cena == "cruz_patrao":
@@ -1155,6 +1183,9 @@ while game_ativo:
                 jogador,
             )
 
+        for npc in info.get("npcs", []):
+            npc.draw(janela)
+
         # Fantasmas
         if cena == "cruz_patrao":
             fase_cruz.desenhar_fantasmas(janela)
@@ -1180,6 +1211,7 @@ while game_ativo:
                 info["coletaveis"],
                 info["saidas"],
                 saida_bloqueada,
+                info.get("npcs", []),
             )
             interface_inventario.desenhar_hud_interacao(
                 janela,

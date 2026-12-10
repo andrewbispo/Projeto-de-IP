@@ -1,4 +1,5 @@
 from classes.coletavel import Coletavel
+from classes.npc import NPC
 
 
 # Cutscene de chegada ao Mercado de São José
@@ -51,6 +52,152 @@ cutscene_onibus_mercado = [
 ]
 
 
+def criar_npcs(retangulo):
+    return [
+        NPC(
+            identificador="vendedora",
+            nome="Vendedora",
+            pasta_sprites="src/sprites/npc vendedora",
+            posicao=(470, 250),
+            area_interacao=retangulo(370, 200, 570, 330),
+            texto="",
+            acao="loja_queijo",
+            intervalo_ms=2100,
+            sequencia_direcoes=(
+                "south",
+                "south",
+                "south-east",
+                "south",
+                "south-west",
+            ),
+            fase=0,
+        ),
+        NPC(
+            identificador="homem_meia_noite",
+            nome="Homem da Meia Noite",
+            pasta_sprites="src/sprites/npc homem da meia noite",
+            posicao=(764, 312),
+            area_interacao=retangulo(664, 212, 864, 412),
+            texto="cuidado com a perna cabeluda!!!!",
+            intervalo_ms=1500,
+            sequencia_direcoes=(
+                "south",
+                "south-east",
+                "south",
+                "south",
+                "south-west",
+            ),
+            fase=1,
+        ),
+        NPC(
+            identificador="cria_do_ibura",
+            nome="Cria do Ibura",
+            pasta_sprites="src/sprites/npc cria do ibura homem",
+            posicao=(300, 650),
+            area_interacao=retangulo(200, 603, 400, 720),
+            texto="caldo de cana do ratoso, daquele jeito",
+            intervalo_ms=2400,
+            sequencia_direcoes=(
+                "south",
+                "south",
+                "south-west",
+                "south",
+                "south-east",
+            ),
+            fase=2,
+        ),
+        NPC(
+            identificador="homem_charque",
+            nome="Homem que vende charque",
+            pasta_sprites="src/sprites/npc homem q vende charque",
+            posicao=(651, 630),
+            area_interacao=retangulo(551, 585, 751, 720),
+            texto="casada?",
+            escala=2.0,
+            intervalo_ms=1700,
+            sequencia_direcoes=(
+                "south",
+                "south-east",
+                "south",
+                "south-west",
+                "south",
+            ),
+            fase=3,
+        ),
+        NPC(
+            identificador="velhinha",
+            nome="Velhinha",
+            pasta_sprites="src/sprites/npc de velhinha",
+            posicao=(210, 700),
+            area_interacao=retangulo(110, 726, 310, 810),
+            texto="odeio crianças",
+            intervalo_ms=2800,
+            sequencia_direcoes=(
+                "south",
+                "south-west",
+                "south",
+                "south",
+                "south-east",
+            ),
+            fase=4,
+        ),
+        NPC(
+            identificador="gato",
+            nome="Gato",
+            pasta_sprites="src/sprites/npc gato",
+            posicao=(750, 800),
+            area_interacao=retangulo(650, 700, 850, 850),
+            texto="Miau! (apenas um gatinho inocente e feliz nesse mundo cruel capitalista)",
+            intervalo_ms=1300,
+            sequencia_direcoes=(
+                "south",
+                "south-east",
+                "south",
+                "south-west",
+                "south",
+                "south",
+            ),
+            fase=5,
+        ),
+        NPC(
+            identificador="guia_turistico",
+            nome="Guia turístico",
+            pasta_sprites="src/sprites/npc guia turístico",
+            posicao=(857, 852),
+            area_interacao=retangulo(757, 807, 957, 880),
+            texto="Olha o chip da OOOOOOOOOOI!",
+            escala=2.0,
+            intervalo_ms=1900,
+            sequencia_direcoes=(
+                "south",
+                "south",
+                "south-west",
+                "south-east",
+                "south",
+            ),
+            fase=1,
+        ),
+        NPC(
+            identificador="senhora_simpatica",
+            nome="Senhora simpática",
+            pasta_sprites="src/sprites/npc senhora simpatica",
+            posicao=(416, 849),
+            area_interacao=retangulo(316, 749, 516, 899),
+            texto="ai meu deus acerola goiaba morango abacaxi laranja e aí",
+            intervalo_ms=2600,
+            sequencia_direcoes=(
+                "south",
+                "south-west",
+                "south",
+                "south-east",
+                "south",
+                "south",
+            ),
+            fase=2,
+        ),
+    ]
+
+
 # Configurações do cenário do mercado
 def criar_mercado(retangulo, paredes_limites_destinos):
 
@@ -75,13 +222,8 @@ def criar_mercado(retangulo, paredes_limites_destinos):
                 coletavel_no_chao=True,
             ),
         ],
-        "interacoes": [
-            {
-                "id": "vendedora_queijo",
-                "area": retangulo(430, 770, 555, 840),
-                "acao": "loja_queijo",
-            },
-        ],
+        "npcs": criar_npcs(retangulo),
+        "interacoes": [],
         "saidas": [],
         "cutscene_chegada": cutscene_onibus_mercado,
     }
