@@ -74,7 +74,7 @@ class CruzDoPatrao:
 
             Fantasma(600, 720, "azul"),
             Fantasma(450, 360, "azul"),
-            Fantasma(60, 550, "azul"),
+            Fantasma(60, 350, "azul"),
 
             Fantasma(900, 430, "rosa"),
             Fantasma(600, 350, "rosa"),
