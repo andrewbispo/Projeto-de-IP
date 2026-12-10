@@ -109,7 +109,7 @@ def criar_npcs(retangulo):
         NPC(
             identificador="homem_charque",
             nome="Homem que vende charque",
-            pasta_sprites="src/sprites/npc homem q vende charque",
+            pasta_sprites="src/sprites/npc homem q vende caldo de cana ou peixe",
             posicao=(651, 630),
             area_interacao=retangulo(551, 585, 751, 720),
             texto="casada?",
