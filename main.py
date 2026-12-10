@@ -9,7 +9,7 @@ from classes.loja import Loja
 from player import Player
 from cenas import cenarios, personagens, descricoes_itens
 from settings import WIDTH, HEIGHT
-
+from cruz_do_patrao.cruz_do_patrao import CruzDoPatrao
 
 
 pygame.init()
@@ -1406,7 +1406,7 @@ while game_ativo:
                 evento.key == pygame.K_TAB
                 and cena in cenarios
                 and not dialogo_aberto
-                and not fase_cruz.cruz_game_over
+                and not (cena == "cruz_patrao" and fase_cruz.cruz_game_over)
             ):
 
                 interface_inventario.alternar()
@@ -1450,7 +1450,7 @@ while game_ativo:
                 evento.key == pygame.K_e
                 and cena in cenarios
                 and not interface_inventario.inventario_aberto
-                and not fase_cruz.cruz_game_over
+                and not (cena == "cruz_patrao" and fase_cruz.cruz_game_over)
             ):
 
                 if passos_ativos:
@@ -1626,7 +1626,7 @@ while game_ativo:
             and not loja_queijo.aberta
             and not dialogo_aberto
             and not mapa_aberto
-            and not fase_cruz.cruz_game_over
+            and not (cena == "cruz_patrao" and fase_cruz.cruz_game_over)
         )
 
         if pode_mover:
