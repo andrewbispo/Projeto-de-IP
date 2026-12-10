@@ -1,3 +1,4 @@
+
 import pygame
 from pathlib import Path
 from settings import WIDTH, HEIGHT
@@ -306,3 +307,72 @@ class CruzDoPatrao:
             jogador.remover_item(item_id)
             mensagem = "Queijo consumido! Ganhei 2 vidas."
         return mensagem
+
+
+def criar_cruz(retangulo, paredes_limites_destinos):
+
+    paredes_cruz_patrao = [
+        *paredes_limites_destinos,
+
+        retangulo(0, 0, WIDTH, 230),
+
+        retangulo(470, 420, 730, 580),
+
+        retangulo(180, 325, 425, 350),
+        retangulo(725, 325, 965, 350),
+
+        retangulo(125, 655, 540, 685),
+        retangulo(725, 655, 1020, 685),
+
+        retangulo(140, 330, 165, 455),
+        retangulo(140, 530, 165, 655),
+        retangulo(980, 330, 1005, 455),
+        retangulo(980, 530, 1005, 655),
+
+        retangulo(310, 445, 350, 590),
+        retangulo(850, 445, 890, 590),
+    ]
+
+    cutscene_onibus_cruz_patrao = [
+        {
+            "tipo": "cutscene",
+            "imagem": "src/imagens/onibus_1.jpeg",
+            "texto": None,
+        },
+        {
+            "tipo": "cutscene",
+            "imagem": "src/imagens/onibus_1.jpeg",
+            "texto": "Será que a vovó foi passear perto do mar?",
+        },
+        {
+            "tipo": "cutscene",
+            "imagem": "src/imagens/onibus_2.jpeg",
+            "texto": None,
+        },
+        {
+            "tipo": "cutscene",
+            "imagem": "src/imagens/onibus_2.jpeg",
+            "texto": "Ela sempre gostou de ver o mar. Vou procurar por lá.",
+        },
+        {
+            "tipo": "cutscene",
+            "imagem": "src/imagens/onibus_cruz_patrao.jpeg",
+            "texto": None,
+        },
+        {
+            "tipo": "cutscene",
+            "imagem": "src/imagens/onibus_cruz_patrao.jpeg",
+            "texto": "Cheguei na Cruz do Patrão. Será que ela está aqui?",
+        },
+    ]
+
+    return {
+        "imagem": "src/imagens/Praça Costeira com Monumento e Barcos.png",
+        "spawn": (600, 760),
+        "paredes": paredes_cruz_patrao,
+        "sobreposicao": [],
+        "coletaveis": [],
+        "interacoes": [],
+        "saidas": [],
+        "cutscene_chegada": cutscene_onibus_cruz_patrao,
+    }

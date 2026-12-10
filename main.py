@@ -11,6 +11,9 @@ from cenas import cenarios, personagens, descricoes_itens
 from settings import WIDTH, HEIGHT
 from cruz_do_patrao.cruz_do_patrao import CruzDoPatrao
 from classes.dialogos import SistemaDialogos
+from classes.mapa import SistemaMapa
+from classes.cutscenes import SistemaCutscenes
+from classes.musicas import SistemaMusicas
 
 
 pygame.init()
@@ -20,7 +23,6 @@ pygame.display.set_caption("Pelas Ruas Que Andei")
 
 relogio = pygame.time.Clock()
 
-REPETIR_VIAGEM = True
 
 
 # Carrega as imagens
@@ -112,60 +114,11 @@ fase_cruz = CruzDoPatrao()
 
 sistema_dialogos = SistemaDialogos(personagens)
 
-imagem_mapa = pygame.image.load(
-    "src/imagens/Mapa de Recife em Pixel Art.png"
-).convert()
+sistema_mapa = SistemaMapa()
 
-escala_mapa = min(
-    WIDTH / imagem_mapa.get_width(),
-    HEIGHT / imagem_mapa.get_height(),
-)
+sistema_cutscenes = SistemaCutscenes(cenarios)
 
-tamanho_mapa = (
-    round(imagem_mapa.get_width() * escala_mapa),
-    round(imagem_mapa.get_height() * escala_mapa),
-)
-
-mapa_ui = pygame.transform.scale(
-    imagem_mapa, tamanho_mapa
-)
-
-mapa_rect = mapa_ui.get_rect(
-    center=(WIDTH // 2, HEIGHT // 2)
-)
-
-fonte_comandos_mapa = pygame.font.Font(
-    "src/fontes/PixelifySans.ttf",
-    16,
-)
-
-
-imagens_cutscene = {}
-
-for info in cenarios.values():
-    passos_cutscene = list(
-        info.get("cutscene_chegada", [])
-    )
-
-    for interacao in info.get("interacoes", []):
-        passos_cutscene.extend(
-            interacao.get("passos", [])
-        )
-
-    for item in info["coletaveis"]:
-        passos_cutscene.extend(item.passos)
-
-    for passo in passos_cutscene:
-        caminho = passo.get("imagem")
-
-        if caminho and caminho not in imagens_cutscene:
-            imagem = pygame.image.load(caminho).convert()
-
-            imagens_cutscene[caminho] = pygame.transform.scale(
-                imagem,
-                (WIDTH, HEIGHT),
-            )
-
+sistema_musicas = SistemaMusicas()
 
 # Sistema de diálogos
 CAMINHO_PERGAMINHO = "src/imagens/pergaminho.png"
@@ -298,29 +251,17 @@ def posicionar_jogador(jogador, nome_cena, spawn=None):
 
 # Variáveis do jogo
 cena = "inicio"
-faixas_musicais = {
-    "inicio": ("src/audio/musica/musica_menu.mp3", 1.0),
-    "casa": ("src/audio/musica/pluck.mp3", 0.6),
-    "quarto_avo": ("src/audio/musica/pluck.mp3", 0.6),
-    "rua":  ("src/audio/musica/pluck.mp3", 0.6),
-}
-faixa_musica_atual = None
 dialogo_aberto = False
-mapa_aberto = False
 saida_bloqueada = None
 
 texto_dialogo = ""
 dialogos_pendentes = []
-passos_ativos = []
-imagem_cutscene_atual = None
 
 fonte_item = pygame.font.Font(
     "src/fontes/PixelifySans.ttf", 26
 )
 
 
-# Cutscenes já exibidas
-cutscenes_vistas = set()
 
 
 fonte_item = carregar_fonte(
@@ -385,49 +326,14 @@ botao_sair = pygame.Rect(443, 537, 312, 122)
 botao_creditos = pygame.Rect(953, 777, 199, 78)
 
 
-DESTINOS_MAPA = [
-    {
-        "cena": "casa",
-        "tecla": pygame.K_0,
-        "area": pygame.Rect(62, 1022, 286, 108),
-    },
-    {
-        "cena": "mercado_sao_jose",
-        "tecla": pygame.K_1,
-        "area": pygame.Rect(356, 1022, 288, 108),
-    },
-    {
-        "cena": "cruz_patrao",
-        "tecla": pygame.K_2,
-        "area": pygame.Rect(650, 1022, 298, 108),
-    },
-    {
-        "cena": "jardim_botanico",
-        "tecla": pygame.K_3,
-        "area": pygame.Rect(956, 1022, 280, 108),
-    },
-]
-
-
-CENAS_COM_MAPA_ATALHO = {
-    "rua",
-    "mercado_sao_jose",
-    "cruz_patrao",
-    "jardim_botanico",
-}
-
-
 
 def trocar_cena(nome_cena, spawn=None):
 
     global cena
     global saida_bloqueada
     global dialogo_aberto
-    global mapa_aberto
     global texto_dialogo
     global dialogos_pendentes
-    global passos_ativos
-    global imagem_cutscene_atual
 
     if nome_cena not in cenarios:
         raise KeyError(
@@ -451,12 +357,12 @@ def trocar_cena(nome_cena, spawn=None):
     saida_bloqueada = None
     interface_inventario.fechar()
     dialogo_aberto = False
-    mapa_aberto = False
+    sistema_mapa.fechar()
 
     texto_dialogo = ""
     dialogos_pendentes = []
-    passos_ativos = []
-    imagem_cutscene_atual = None
+    sistema_cutscenes.limpar()
+
 
     for saida in cenarios[nome_cena].get("saidas", []):
         if jogador.rect.colliderect(saida["area"]):
@@ -469,63 +375,16 @@ def trocar_cena(nome_cena, spawn=None):
 
 def viajar_pelo_mapa(nome_cena):
 
-    global passos_ativos
     global texto_dialogo
     global dialogo_aberto
-    global imagem_cutscene_atual
 
     trocar_cena(nome_cena)
 
-    chegada = cenarios[nome_cena].get(
-        "cutscene_chegada"
-    )
+    if sistema_cutscenes.iniciar_chegada(nome_cena, cenarios):
 
-    if chegada and (
-        REPETIR_VIAGEM
-        or nome_cena not in cutscenes_vistas
-    ):
-        cutscenes_vistas.add(nome_cena)
-
-        passos_ativos = list(chegada)
-
-        (
-            passos_ativos,
-            texto_dialogo,
-            dialogo_aberto,
-            imagem_cutscene_atual,
-        ) = preparar_proximo_passo(
-            passos_ativos,
-            jogador,
+        texto_dialogo, dialogo_aberto = sistema_cutscenes.proximo_passo(
+            jogador, itens_por_id
         )
-
-
-def destino_mapa_no_ponto(posicao):
-
-    if not mapa_rect.collidepoint(posicao):
-        return None
-
-    coordenada_mapa = (
-        int(
-            (posicao[0] - mapa_rect.left)
-            / escala_mapa
-        ),
-        int(
-            (posicao[1] - mapa_rect.top)
-            / escala_mapa
-        ),
-    )
-
-    return next(
-        (
-            destino
-            for destino in DESTINOS_MAPA
-            if destino["area"].collidepoint(
-                coordenada_mapa
-            )
-        ),
-        None,
-    )
-
 
 # Procura o objeto mais próximo para interagir
 def interagir(jogador, interacoes, coletaveis):
@@ -640,44 +499,6 @@ def verificar_saida(
 
     return None, None, None
 
-
-def preparar_proximo_passo(passos, jogador):
-
-    while passos:
-
-        passo = passos.pop(0)
-
-        if passo["tipo"] == "recompensa":
-
-            coletavel = itens_por_id.get(passo["item"])
-            if coletavel is None:
-                jogador.adicionar_item(passo["item"])
-            else:
-                coletavel.conceder_recompensa(jogador)
-
-            return passos, "", False, None
-
-        elif passo["tipo"] == "cutscene":
-
-            texto = passo.get("texto") or ""
-
-            return (
-                passos,
-                texto,
-                True,
-                passo.get("imagem"),
-            )
-
-        else:
-
-            return (
-                passos,
-                passo["texto"],
-                True,
-                None,
-            )
-
-    return [], "", False, None
 
 
 def usar_queijo_manteiga():
@@ -976,9 +797,9 @@ while game_ativo:
 
                     cena = "creditos"
 
-            elif mapa_aberto and evento.button == 1:
+            elif sistema_mapa.aberto and evento.button == 1:
 
-                destino = destino_mapa_no_ponto(
+                destino = sistema_mapa.destino_no_ponto(
                     evento.pos
                 )
 
@@ -1033,22 +854,15 @@ while game_ativo:
                     "cruz_patrao",
                 )
 
-            elif mapa_aberto:
+            elif sistema_mapa.aberto:
 
                 if evento.key == pygame.K_ESCAPE:
 
-                    mapa_aberto = False
+                    sistema_mapa.fechar()
 
                 else:
 
-                    destino = next(
-                        (
-                            destino
-                            for destino in DESTINOS_MAPA
-                            if evento.key == destino["tecla"]
-                        ),
-                        None,
-                    )
+                    destino = sistema_mapa.destino_por_tecla(evento.key)
 
                     if destino:
                         viajar_pelo_mapa(
@@ -1057,12 +871,12 @@ while game_ativo:
 
             elif (
                 evento.key == pygame.K_m
-                and cena in CENAS_COM_MAPA_ATALHO
+                and cena in sistema_mapa.cenas_com_atalho
                 and not interface_inventario.inventario_aberto
                 and not dialogo_aberto
             ):
 
-                mapa_aberto = True
+                sistema_mapa.abrir()
 
             # Abre ou fecha o inventário
             elif (
@@ -1085,16 +899,10 @@ while game_ativo:
                 and dialogo_aberto
             ):
 
-                if passos_ativos:
+                if sistema_cutscenes.passos_ativos:
 
-                    (
-                        passos_ativos,
-                        texto_dialogo,
-                        dialogo_aberto,
-                        imagem_cutscene_atual,
-                    ) = preparar_proximo_passo(
-                        passos_ativos,
-                        jogador,
+                    texto_dialogo, dialogo_aberto = sistema_cutscenes.proximo_passo(
+                        jogador, itens_por_id
                     )
 
                 elif dialogos_pendentes:
@@ -1106,7 +914,8 @@ while game_ativo:
                 else:
 
                     dialogo_aberto = False
-                    imagem_cutscene_atual = None
+                    sistema_cutscenes.fechar_imagem()
+                    
 
             # Interações com E
             elif (
@@ -1116,16 +925,10 @@ while game_ativo:
                 and not (cena == "cruz_patrao" and fase_cruz.cruz_game_over)
             ):
 
-                if passos_ativos:
+                if sistema_cutscenes.passos_ativos:
 
-                    (
-                        passos_ativos,
-                        texto_dialogo,
-                        dialogo_aberto,
-                        imagem_cutscene_atual,
-                    ) = preparar_proximo_passo(
-                        passos_ativos,
-                        jogador,
+                    texto_dialogo, dialogo_aberto = sistema_cutscenes.proximo_passo(
+                        jogador, itens_por_id
                     )
 
                 elif dialogo_aberto:
@@ -1139,7 +942,8 @@ while game_ativo:
                     else:
 
                         dialogo_aberto = False
-                        imagem_cutscene_atual = None
+                        sistema_cutscenes.fechar_imagem()
+                        
 
                 else:
 
@@ -1180,18 +984,10 @@ while game_ativo:
                                 )
                             ):
 
-                                passos_ativos = list(
-                                    alvo.passos
-                                )
+                                sistema_cutscenes.iniciar(alvo.passos)
 
-                                (
-                                    passos_ativos,
-                                    texto_dialogo,
-                                    dialogo_aberto,
-                                    imagem_cutscene_atual,
-                                ) = preparar_proximo_passo(
-                                    passos_ativos,
-                                    jogador,
+                                texto_dialogo, dialogo_aberto = sistema_cutscenes.proximo_passo(
+                                    jogador, itens_por_id
                                 )
 
                             else:
@@ -1206,7 +1002,7 @@ while game_ativo:
 
                             elif alvo.get("acao") == "mapa":
 
-                                mapa_aberto = True
+                                sistema_mapa.abrir()
 
                             elif alvo.get("acao") == "sequencia":
 
@@ -1226,18 +1022,10 @@ while game_ativo:
 
                                 else:
 
-                                    passos_ativos = list(
-                                        alvo["passos"]
-                                    )
+                                    sistema_cutscenes.iniciar(alvo["passos"])
 
-                                    (
-                                        passos_ativos,
-                                        texto_dialogo,
-                                        dialogo_aberto,
-                                        imagem_cutscene_atual,
-                                    ) = preparar_proximo_passo(
-                                        passos_ativos,
-                                        jogador,
+                                    texto_dialogo, dialogo_aberto = sistema_cutscenes.proximo_passo(
+                                        jogador, itens_por_id
                                     )
 
                             else:
@@ -1245,19 +1033,8 @@ while game_ativo:
                                 texto_dialogo = alvo["texto"]
                                 dialogo_aberto = True
 
-    faixa_desejada = faixas_musicais.get(cena)
-
-    if faixa_desejada != faixa_musica_atual:
-        if faixa_musica_atual is not None:
-            pygame.mixer.music.stop()
-
-        if faixa_desejada is not None:
-            caminho_musica, volume_musica = faixa_desejada
-            pygame.mixer.music.load(caminho_musica)
-            pygame.mixer.music.set_volume(volume_musica)
-            pygame.mixer.music.play(-1)
-
-        faixa_musica_atual = faixa_desejada
+    # Atualiza a música do cenário
+    sistema_musicas.atualizar(cena)
 
     # Tela inicial
     if cena == "inicio":
@@ -1276,8 +1053,8 @@ while game_ativo:
             fase_cruz.atualizar(
                 jogador,
                 info["paredes"],
-                interface_inventario.inventario_aberto or mapa_aberto,
-                dialogo_aberto or bool(passos_ativos) or imagem_cutscene_atual is not None,
+                interface_inventario.inventario_aberto or sistema_mapa.aberto,
+                dialogo_aberto or bool(sistema_cutscenes.passos_ativos) or sistema_cutscenes.imagem_atual is not None,
                 relogio.get_time()
             )
 
@@ -1288,7 +1065,7 @@ while game_ativo:
             not interface_inventario.inventario_aberto
             and not loja_queijo.aberta
             and not dialogo_aberto
-            and not mapa_aberto
+            and not sistema_mapa.aberto
             and not (cena == "cruz_patrao" and fase_cruz.cruz_game_over)
         )
 
@@ -1350,15 +1127,10 @@ while game_ativo:
         # Camada da frente do monumento
         if cena == "cruz_patrao":
             if fase_cruz.desenhar_frente(janela, jogador):
-                mapa_aberto = True
+                sistema_mapa.abrir()
 
         # Cutscene por cima da cena
-        if imagem_cutscene_atual is not None:
-
-            janela.blit(
-                imagens_cutscene[imagem_cutscene_atual],
-                (0, 0),
-            )
+        sistema_cutscenes.desenhar(janela)
 
     interface_inventario.desenhar_inventario(
         janela,
@@ -1371,17 +1143,11 @@ while game_ativo:
     if (
         not dialogo_aberto
         and popup_item_id is None
-        and passos_ativos
+        and sistema_cutscenes.passos_ativos
     ):
 
-        (
-            passos_ativos,
-            texto_dialogo,
-            dialogo_aberto,
-            imagem_cutscene_atual,
-        ) = preparar_proximo_passo(
-            passos_ativos,
-            jogador,
+        texto_dialogo, dialogo_aberto = sistema_cutscenes.proximo_passo(
+            jogador, itens_por_id
         )
 
     desenhar_popup_item(janela)
@@ -1394,43 +1160,7 @@ while game_ativo:
     )
 
     # Mapa
-    if mapa_aberto:
-
-        janela.fill((18, 14, 30))
-
-        janela.blit(
-            mapa_ui,
-            mapa_rect,
-        )
-
-        dica_mapa = fonte_comandos_mapa.render(
-            "0-3: escolher  |  Clique: viajar  |  Esc: fechar",
-            True,
-            (255, 255, 255),
-        )
-
-        dica_rect = dica_mapa.get_rect(
-            center=(
-                WIDTH // 2,
-                mapa_rect.bottom - 34,
-            )
-        )
-
-        sombra_dica = fonte_comandos_mapa.render(
-            "0-3: escolher  |  Clique: viajar  |  Esc: fechar",
-            True,
-            (45, 28, 38),
-        )
-
-        janela.blit(
-            sombra_dica,
-            dica_rect.move(1, 1),
-        )
-
-        janela.blit(
-            dica_mapa,
-            dica_rect,
-        )
+    sistema_mapa.desenhar(janela)
 
     if cena in cenarios:
         interface_inventario.desenhar_hud_moedas(
