@@ -1,5 +1,5 @@
 # Pelas Ruas Que Andei
-## Uma garota acaba dormindo demais no sofá da casa de sua avó e, quando acorda, não há mais ninguém em casa. Agora, ela precisa seguir pelo Recife com o objetivo de reencontrar sua avó perdida.
+## Uma garota acaba dormindo demais no sofá da casa de sua avó e, quando acorda, não há mais ninguém em casa. Agora, ela precisa seguir pelo Recife em busca da sua família e história.
 
 ### Arquitetura do projeto
 Dividimos o código em vários arquivos para manter a organização.
