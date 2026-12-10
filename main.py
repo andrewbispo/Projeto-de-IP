@@ -1,4 +1,3 @@
-
 import pygame
 from sys import exit
 from pathlib import Path
@@ -6,6 +5,7 @@ from pathlib import Path
 from classes.coletavel import Coletavel
 from classes.interface_inventario import InterfaceInventario
 from classes.loja import Loja
+from classes.cachorro import Cachorro
 from player import Player
 from cenas import cenarios, personagens, descricoes_itens
 from settings import WIDTH, HEIGHT
@@ -369,6 +369,13 @@ for info in cenarios.values():
 # Personagem
 jogador = Player(850, 640)
 
+# Cachorro que atravessa a rua e some no fim (x, y = onde ficam as patas)
+cachorro_rua = Cachorro(
+    pontos=[(600, 812), (1260, 812)],
+    velocidade=2,
+    desaparecer_no_fim=True,
+)
+
 
 def posicionar_jogador(jogador, nome_cena, spawn=None):
 
@@ -612,6 +619,9 @@ def trocar_cena(nome_cena, spawn=None):
 
     if nome_cena == "cruz_patrao":
         iniciar_fase_cruz()
+
+    if nome_cena == "rua":
+        cachorro_rua.reiniciar()
 
 
 def viajar_pelo_mapa(nome_cena):
@@ -1865,6 +1875,9 @@ while game_ativo:
             and not cruz_game_over
         )
 
+        if cena == "rua" and pode_mover:
+            cachorro_rua.update()
+
         if pode_mover:
 
             jogador.move(
@@ -1951,8 +1964,14 @@ while game_ativo:
             for fantasma in fantasmas_cruz:
                 fantasma.draw(janela)
 
-        # Personagem
-        jogador.draw(janela)
+        # Personagem e cachorro (quem está mais embaixo na tela fica na frente)
+        if cena == "rua" and cachorro_rua.pos.y < jogador.rect.bottom:
+            cachorro_rua.draw(janela)
+            jogador.draw(janela)
+        else:
+            jogador.draw(janela)
+            if cena == "rua":
+                cachorro_rua.draw(janela)
 
         # Camada da frente do monumento
         if cena == "cruz_patrao":
