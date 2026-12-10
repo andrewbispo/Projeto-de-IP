@@ -19,6 +19,15 @@ Dividimos o código em vários arquivos para manter a organização.
 * fantasma.py - Faz as configurações dos fantamas da fase cruz do patrão
 * classe_exemplo.py - Faz as guarda as configurações de cada classe
 
+### Capturas de tela
+#### Casa avó
+#### Mapa
+#### Mercado São José
+#### Inventário
+#### Compra do queijo
+#### Cruz do patrão
+#### Jardim botânico
+
 ### Ferramentas utilizadas
 * pygame - Utilizado para montar o game loop, desenhar superfícies, gerenciar eventos e tratar colisões. 
 
