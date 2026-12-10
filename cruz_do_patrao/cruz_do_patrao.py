@@ -298,9 +298,9 @@ class CruzDoPatrao:
             mensagem = (
                 "Só posso consumir o queijo durante a fase da Cruz do Patrão."
             )
-        elif not 1 < jogador.lives < 3:
+        elif jogador.lives <= 1:
             mensagem = (
-                "O queijo só pode ser consumido quando eu tiver 2 vidas."
+                "O queijo só pode ser consumido quando eu tiver mais de 1 vida."
             )
         else:
             jogador.lives += 2

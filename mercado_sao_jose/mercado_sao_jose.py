@@ -202,12 +202,12 @@ def criar_moradores(retangulo):
 def criar_mercado(retangulo, paredes_limites_destinos):
 
     return {
-        "imagem": "src/imagens/Mercado São José Dentro.jpg",
+        "imagem": "src/imagens/Mercado_São_José.jpg",
         "preservar_proporcao": True,
-        "escala_personagem": 0.75,
-        "escala_colisao_personagem": 0.7,
+        "escala_personagem": 0.7,
+        "escala_colisao_personagem": 0.65,
         "mascara_colisao": "src/imagens/mascara_mercado.png",
-        "spawn": (977, 405),
+        "spawn": (1000, 453),
         "paredes": paredes_limites_destinos,
         "sobreposicao": [],
         "coletaveis": [
@@ -219,7 +219,7 @@ def criar_mercado(retangulo, paredes_limites_destinos):
                 tamanho=(64, 64),
                 rotacao=0,
                 area_interacao=retangulo(260, 260, 340, 340),
-                coletavel_no_chao=True,
+                coletavel_no_chao=False,
             ),
         ],
         "moradores": criar_moradores(retangulo),
