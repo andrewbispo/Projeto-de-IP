@@ -316,7 +316,7 @@ casa = {
             "area": retangulo(680, 430, 790, 520),
             "destino": "quarto_avo",
             "requisitos": ["chave_vovo"],
-            "mensagem_requisitos": "Preciso da chave da vovó para entrar no quarto.",
+            "mensagem_requisitos": "Preciso da chave da vovó para entrar no quarto. Eu tenho quase certeza que ela escondeu em algum lugar por aqui...",
         },
     ],
 }

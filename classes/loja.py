@@ -179,12 +179,12 @@ class Loja:
                 self.fonte_texto,
             ),
             (
-                f"Preço: {self.preco} LulaCoins",
+                f"Preço: {self.preco} Reais",
                 self.janela.top + 178,
                 self.fonte_texto,
             ),
             (
-                f"Seu saldo: {jogador.lulacoins} LulaCoins",
+                f"Seu saldo: {jogador.lulacoins} Reais",
                 self.janela.top + 207,
                 self.fonte_texto,
             ),

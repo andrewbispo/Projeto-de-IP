@@ -116,7 +116,7 @@ class InterfaceInventario:
 
     def desenhar_hud_moedas(self, tela, quantidade):
         texto = self.fonte.render(
-            f"{quantidade} LulaCoins",
+            f"{quantidade} Reais",
             False,
             (60, 35, 25),
         )

@@ -59,7 +59,7 @@ class Player:
         coletavel_id: str,
     ) -> bool:
         if quantidade <= 0:
-            raise ValueError("A quantidade de LulaCoins deve ser positiva.")
+            raise ValueError("A quantidade de Reais deve ser positiva.")
         if coletavel_id in self.coletaveis_coletados:
             return False
 

@@ -36,6 +36,27 @@ tela_inicial = pygame.transform.scale(
     tela_inicial, (WIDTH, HEIGHT)
 )
 
+imagem_intro_janela = pygame.transform.scale(
+    pygame.image.load(
+        "src/imagens/cutscenes/janela.jpeg"
+    ).convert(),
+    (WIDTH, HEIGHT),
+)
+
+imagem_intro_sonin = pygame.transform.scale(
+    pygame.image.load(
+        "src/imagens/cutscenes/sonin.jpeg"
+    ).convert(),
+    (WIDTH, HEIGHT),
+)
+
+imagem_intro_relogio = pygame.transform.scale(
+    pygame.image.load(
+        "src/imagens/cutscenes/relogio.jpeg"
+    ).convert(),
+    (WIDTH, HEIGHT),
+)
+
 
 def calcular_ajuste_proporcional(imagem):
     escala = min(
@@ -265,6 +286,27 @@ cena = "inicio"
 dialogo_aberto = False
 saida_bloqueada = None
 
+#Introdução após clicar em "Jogar"
+intro_estado = None
+intro_inicio_ms = 0
+intro_audio_inicio_ms = 0
+intro_indice = 0
+intro_texto_atual = ""
+INTRO_FADE_MS = 1000
+INTRO_PRETO_MS = 1000
+INTRO_DIALOGO_SOFA = "Que silêncio. Será que tem alguém em casa?"
+INTRO_DIALOGO_RELOGIO = "São 14:40 da tarde."
+INTRO_AMBIENTE = "src/audio/ambiente_intro.mp3"
+INTRO_VOLUME_MAXIMO = 0.8
+intro_ambiente_som = None
+intro_ambiente_canal = None
+intro_ambiente_volume_fixado = False
+
+fonte_pular_intro = pygame.font.Font(
+    "src/fontes/PressStart2P-Regular.ttf",
+    16,
+)
+
 texto_dialogo = ""
 dialogos_pendentes = []
 
@@ -338,6 +380,64 @@ botao_jogar = pygame.Rect(444, 394, 310, 124)
 botao_sair = pygame.Rect(443, 537, 312, 122)
 botao_creditos = pygame.Rect(953, 777, 199, 78)
 
+
+def iniciar_introducao():
+
+    global intro_estado
+    global intro_inicio_ms
+    global intro_audio_inicio_ms
+    global intro_indice
+    global intro_texto_atual
+    global dialogo_aberto
+    global texto_dialogo
+    global intro_ambiente_som
+    global intro_ambiente_canal
+    global intro_ambiente_volume_fixado
+
+    intro_estado = "fade_saida"
+    intro_inicio_ms = pygame.time.get_ticks()
+    intro_audio_inicio_ms = pygame.time.get_ticks()
+    intro_indice = 0
+    intro_texto_atual = ""
+    intro_ambiente_volume_fixado = False
+    dialogo_aberto = False
+    texto_dialogo = ""
+
+    pygame.mixer.music.fadeout(INTRO_FADE_MS)
+    intro_ambiente_som = pygame.mixer.Sound(
+        INTRO_AMBIENTE
+    )
+    intro_ambiente_canal = (
+        intro_ambiente_som.play(-1)
+    )
+    if intro_ambiente_canal is not None:
+        intro_ambiente_canal.set_volume(0.0)
+
+
+def mostrar_dialogo_introducao():
+
+    global dialogo_aberto
+    global texto_dialogo
+
+    texto_dialogo = intro_texto_atual
+    dialogo_aberto = True
+
+
+def concluir_introducao():
+
+    global intro_estado
+    global dialogo_aberto
+    global texto_dialogo
+    global intro_ambiente_canal
+
+    if intro_ambiente_canal is not None:
+        intro_ambiente_canal.stop()
+    intro_estado = None
+    dialogo_aberto = False
+    texto_dialogo = ""
+    trocar_cena("casa", (820, 650))
+    jogador.direcao = "cima"
+    jogador.estado = "parado"
 
 
 def trocar_cena(nome_cena, spawn=None):
@@ -508,7 +608,7 @@ def verificar_saida(
 
             if jogador.lulacoins < moedas_necessarias:
                 faltando.append(
-                    f"{moedas_necessarias} LulaCoins"
+                    f"{moedas_necessarias} Reais"
                 )
 
             if faltando:
@@ -1015,7 +1115,7 @@ while game_ativo:
 
                 if botao_jogar.collidepoint(evento.pos):
 
-                    trocar_cena("casa")
+                    iniciar_introducao()
 
                 elif botao_sair.collidepoint(evento.pos):
 
@@ -1062,7 +1162,55 @@ while game_ativo:
         # Teclado
         if evento.type == pygame.KEYDOWN:
 
-            if loja_queijo.aberta:
+            if intro_estado is not None:
+
+                if evento.key == pygame.K_SPACE:
+
+                    concluir_introducao()
+
+                elif (
+                    intro_estado == "janela"
+                    and evento.key in (
+                        pygame.K_RETURN,
+                        pygame.K_KP_ENTER,
+                        pygame.K_e,
+                    )
+                ):
+
+                    dialogo_aberto = False
+                    texto_dialogo = ""
+                    intro_estado = "janela_fade_saida"
+                    intro_inicio_ms = pygame.time.get_ticks()
+
+                elif (
+                    intro_estado == "sofa_dialogo"
+                    and evento.key in (
+                        pygame.K_RETURN,
+                        pygame.K_KP_ENTER,
+                        pygame.K_e,
+                    )
+                ):
+
+                    dialogo_aberto = False
+                    texto_dialogo = ""
+                    intro_estado = "sofa_fade_saida"
+                    intro_inicio_ms = pygame.time.get_ticks()
+
+                elif (
+                    intro_estado == "relogio_dialogo"
+                    and evento.key in (
+                        pygame.K_RETURN,
+                        pygame.K_KP_ENTER,
+                        pygame.K_e,
+                    )
+                ):
+
+                    dialogo_aberto = False
+                    texto_dialogo = ""
+                    intro_estado = "relogio_confirmado"
+                    intro_inicio_ms = pygame.time.get_ticks()
+
+            elif loja_queijo.aberta:
                 loja_queijo.processar_tecla(
                     evento.key,
                     jogador,
@@ -1297,13 +1445,264 @@ while game_ativo:
                                 dialogo_aberto = True
 
     # Atualiza a música do cenário
-    sistema_musicas.atualizar(
-        cena,
-        musica_final() if creditos.ativo else None,
-    )
+    if intro_estado is not None:
+        if intro_estado in (
+            "janela",
+            "janela_fade_saida",
+            "preto_sonin",
+            "sonin_fade",
+            "sofa_dialogo",
+            "sofa_fade_saida",
+            "preto_relogio",
+            "relogio_fade",
+            "relogio_dialogo",
+            "relogio_confirmado",
+            "relogio_fade_saida",
+            "preto_casa",
+        ):
+            if not intro_ambiente_volume_fixado:
+                elapsed_intro = (
+                    pygame.time.get_ticks()
+                    - intro_audio_inicio_ms
+                )
+                progresso_audio = min(
+                    1.0,
+                    elapsed_intro / INTRO_FADE_MS,
+                )
+                if intro_ambiente_canal is not None:
+                    intro_ambiente_canal.set_volume(
+                        INTRO_VOLUME_MAXIMO
+                        * progresso_audio
+                    )
+                if elapsed_intro >= INTRO_FADE_MS:
+                    intro_ambiente_volume_fixado = True
+            elif intro_ambiente_canal is not None:
+                intro_ambiente_canal.set_volume(
+                    INTRO_VOLUME_MAXIMO
+                )
+        elif intro_ambiente_canal is not None:
+            intro_ambiente_canal.set_volume(0.0)
+    else:
+        sistema_musicas.atualizar(
+            cena,
+            musica_final() if creditos.ativo else None,
+        )
 
-    # Tela inicial
-    if cena == "inicio":
+    # Tela inicial e introdução
+    if intro_estado == "fade_saida":
+
+        elapsed = (
+            pygame.time.get_ticks()
+            - intro_inicio_ms
+        )
+        progresso = min(
+            1.0,
+            elapsed / INTRO_FADE_MS,
+        )
+        janela.blit(tela_inicial, (0, 0))
+
+        fade = pygame.Surface(
+            (WIDTH, HEIGHT),
+        ).convert()
+        fade.fill((0, 0, 0))
+        fade.set_alpha(int(255 * progresso))
+        janela.blit(fade, (0, 0))
+
+        if elapsed >= INTRO_FADE_MS:
+            intro_estado = "preto"
+            intro_inicio_ms = pygame.time.get_ticks()
+
+    elif intro_estado == "preto":
+
+        janela.fill((0, 0, 0))
+
+        elapsed_preto = (
+            pygame.time.get_ticks()
+            - intro_inicio_ms
+        )
+        if elapsed_preto >= INTRO_PRETO_MS:
+            intro_estado = "janela"
+            intro_inicio_ms = pygame.time.get_ticks()
+            intro_audio_inicio_ms = pygame.time.get_ticks()
+
+    elif intro_estado == "janela":
+
+        elapsed = (
+            pygame.time.get_ticks()
+            - intro_inicio_ms
+        )
+        progresso = min(
+            1.0,
+            elapsed / INTRO_FADE_MS,
+        )
+        imagem_fade = imagem_intro_janela.copy()
+        imagem_fade.set_alpha(int(255 * progresso))
+        janela.blit(imagem_fade, (0, 0))
+
+    elif intro_estado == "janela_fade_saida":
+
+        elapsed = (
+            pygame.time.get_ticks()
+            - intro_inicio_ms
+        )
+        progresso = min(
+            1.0,
+            elapsed / INTRO_FADE_MS,
+        )
+        janela.blit(imagem_intro_janela, (0, 0))
+
+        fade = pygame.Surface(
+            (WIDTH, HEIGHT),
+        ).convert()
+        fade.fill((0, 0, 0))
+        fade.set_alpha(int(255 * progresso))
+        janela.blit(fade, (0, 0))
+
+        if elapsed >= INTRO_FADE_MS:
+            intro_estado = "preto_sonin"
+            intro_inicio_ms = pygame.time.get_ticks()
+
+    elif intro_estado == "preto_sonin":
+
+        janela.fill((0, 0, 0))
+
+        elapsed = (
+            pygame.time.get_ticks()
+            - intro_inicio_ms
+        )
+        if elapsed >= INTRO_PRETO_MS:
+            intro_estado = "sonin_fade"
+            intro_inicio_ms = pygame.time.get_ticks()
+
+    elif intro_estado == "sonin_fade":
+
+        elapsed = (
+            pygame.time.get_ticks()
+            - intro_inicio_ms
+        )
+        progresso = min(
+            1.0,
+            elapsed / INTRO_FADE_MS,
+        )
+        imagem_fade = imagem_intro_sonin.copy()
+        imagem_fade.set_alpha(int(255 * progresso))
+        janela.blit(imagem_fade, (0, 0))
+
+        if elapsed >= INTRO_FADE_MS * 2:
+            intro_estado = "sofa_dialogo"
+            intro_inicio_ms = pygame.time.get_ticks()
+            intro_texto_atual = INTRO_DIALOGO_SOFA
+            mostrar_dialogo_introducao()
+
+    elif intro_estado in ("sofa_dialogo", "sofa_fade_saida"):
+
+        janela.blit(imagem_intro_sonin, (0, 0))
+
+        if intro_estado == "sofa_fade_saida":
+            elapsed = (
+                pygame.time.get_ticks()
+                - intro_inicio_ms
+            )
+            progresso = min(
+                1.0,
+                elapsed / INTRO_FADE_MS,
+            )
+            fade = pygame.Surface(
+                (WIDTH, HEIGHT),
+            ).convert()
+            fade.fill((0, 0, 0))
+            fade.set_alpha(int(255 * progresso))
+            janela.blit(fade, (0, 0))
+
+            if elapsed >= INTRO_FADE_MS:
+                intro_estado = "preto_relogio"
+                intro_inicio_ms = pygame.time.get_ticks()
+
+    elif intro_estado == "preto_relogio":
+
+        janela.fill((0, 0, 0))
+
+        elapsed = (
+            pygame.time.get_ticks()
+            - intro_inicio_ms
+        )
+        if elapsed >= INTRO_PRETO_MS:
+            intro_estado = "relogio_fade"
+            intro_inicio_ms = pygame.time.get_ticks()
+
+    elif intro_estado in (
+        "relogio_fade",
+        "relogio_dialogo",
+        "relogio_confirmado",
+    ):
+
+        elapsed = (
+            pygame.time.get_ticks()
+            - intro_inicio_ms
+        )
+
+        if intro_estado == "relogio_fade":
+            progresso = min(
+                1.0,
+                elapsed / INTRO_FADE_MS,
+            )
+            imagem_fade = imagem_intro_relogio.copy()
+            imagem_fade.set_alpha(int(255 * progresso))
+            janela.blit(imagem_fade, (0, 0))
+
+            if elapsed >= INTRO_FADE_MS * 2:
+                intro_estado = "relogio_dialogo"
+                intro_inicio_ms = pygame.time.get_ticks()
+                intro_texto_atual = INTRO_DIALOGO_RELOGIO
+                mostrar_dialogo_introducao()
+        elif intro_estado == "relogio_dialogo":
+            janela.blit(imagem_intro_relogio, (0, 0))
+        else:
+            janela.blit(imagem_intro_relogio, (0, 0))
+
+            elapsed_confirmado = (
+                pygame.time.get_ticks()
+                - intro_inicio_ms
+            )
+            if elapsed_confirmado >= INTRO_PRETO_MS:
+                intro_estado = "relogio_fade_saida"
+                intro_inicio_ms = pygame.time.get_ticks()
+
+    elif intro_estado == "relogio_fade_saida":
+
+        elapsed = (
+            pygame.time.get_ticks()
+            - intro_inicio_ms
+        )
+        progresso = min(
+            1.0,
+            elapsed / INTRO_FADE_MS,
+        )
+        janela.blit(imagem_intro_relogio, (0, 0))
+
+        fade = pygame.Surface(
+            (WIDTH, HEIGHT),
+        ).convert()
+        fade.fill((0, 0, 0))
+        fade.set_alpha(int(255 * progresso))
+        janela.blit(fade, (0, 0))
+
+        if elapsed >= INTRO_FADE_MS:
+            intro_estado = "preto_casa"
+            intro_inicio_ms = pygame.time.get_ticks()
+
+    elif intro_estado == "preto_casa":
+
+        janela.fill((0, 0, 0))
+
+        elapsed = (
+            pygame.time.get_ticks()
+            - intro_inicio_ms
+        )
+        if elapsed >= INTRO_PRETO_MS:
+            concluir_introducao()
+
+    elif cena == "inicio":
 
         janela.blit(
             tela_inicial,
@@ -1489,6 +1888,78 @@ while game_ativo:
     )
 
     creditos.desenhar(janela)
+
+    estados_visuais_intro = (
+        "janela",
+        "sonin_fade",
+        "sofa_dialogo",
+        "sofa_fade_saida",
+        "relogio_fade",
+        "relogio_dialogo",
+        "relogio_confirmado",
+    )
+
+    if intro_estado in estados_visuais_intro:
+
+        elapsed_pular = (
+            pygame.time.get_ticks()
+            - intro_inicio_ms
+        )
+        progresso_pular = min(
+            1.0,
+            elapsed_pular / INTRO_FADE_MS,
+        )
+
+        texto_pular = fonte_pular_intro.render(
+            "APERTE ESPACO PARA PULAR",
+            True,
+            (255, 255, 255),
+        )
+        texto_pular.set_alpha(
+            int(255 * progresso_pular)
+        )
+        margem = 24
+        janela.blit(
+            texto_pular,
+            (
+                WIDTH
+                - texto_pular.get_width()
+                - margem,
+                margem,
+            ),
+        )
+
+    if intro_estado == "janela":
+
+        elapsed_prosseguir = (
+            pygame.time.get_ticks()
+            - intro_inicio_ms
+        )
+        progresso_prosseguir = min(
+            1.0,
+            elapsed_prosseguir / INTRO_FADE_MS,
+        )
+
+        texto_prosseguir = fonte_pular_intro.render(
+            "APERTE E OU ENTER PARA PROSSEGUIR",
+            True,
+            (255, 255, 255),
+        )
+        texto_prosseguir.set_alpha(
+            int(255 * progresso_prosseguir)
+        )
+        margem = 24
+        janela.blit(
+            texto_prosseguir,
+            (
+                WIDTH
+                - texto_prosseguir.get_width()
+                - margem,
+                HEIGHT
+                - texto_prosseguir.get_height()
+                - margem,
+            ),
+        )
 
     pygame.display.flip()
     relogio.tick(60)
