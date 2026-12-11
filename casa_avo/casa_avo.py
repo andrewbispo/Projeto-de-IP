@@ -100,6 +100,33 @@ interacoes = [
         "acao": "dialogo",
         "texto": "Minha avó ama plantas, elas estão por toda a parte.",
     },
+    {
+        "id": "sofa",
+        "area": retangulo(700, 690, 980, 830),
+        "acao": "dialogo",
+        "texto": {
+            "personagem": "protagonista",
+            "texto": "Eu quero voltar a dormir, mas tenho o que fazer.",
+        },
+    },
+    {
+        "id": "pia",
+        "area": retangulo(220, 300, 355, 430),
+        "acao": "dialogo",
+        "texto": "Esta pia é um pouco alta demais para mim. Preciso de um banquinho sempre que ajudo minha avó com a louça.",
+    },
+    {
+        "id": "geladeira",
+        "area": retangulo(55, 150, 154, 440),
+        "acao": "dialogo",
+        "texto": "Eu não estou com fome.",
+    },
+    {
+        "id": "fogao",
+        "area": retangulo(350, 300, 450, 430),
+        "acao": "dialogo",
+        "texto": "Minha avó diz para eu não usar o fogão quando ela não está em casa.",
+    },
 
     {
         "id": "vaso_direito",

@@ -253,13 +253,16 @@ class SistemaDialogos:
 
         fala = self.ultima_fala
         layout = self.LAYOUT_CAIXA
+        sem_retrato = fala["retrato"] is None
 
         superficie = self.caixa_dialogo.copy()
         largura, altura = superficie.get_size()
 
-        retrato = self.carregar_imagem_opcional(
-            fala["retrato"]
-        )
+        retrato = None
+        if not sem_retrato:
+            retrato = self.carregar_imagem_opcional(
+                fala["retrato"]
+            )
 
         if retrato is not None:
 
@@ -304,19 +307,34 @@ class SistemaDialogos:
                 layout["cor_nome"],
             )
 
+            nome_posicao = layout["nome_centro"]
+            if sem_retrato:
+                nome_posicao = (
+                    superficie.get_width() // 2,
+                    layout["nome_centro"][1],
+                )
+
             superficie.blit(
                 nome,
                 nome.get_rect(
-                    center=layout["nome_centro"]
+                    center=nome_posicao
                 ),
             )
 
         y_texto = layout["texto_y"]
+        texto_x = layout["texto_x"]
+        largura_texto = self.LARGURA_TEXTO_CAIXA
+
+        if sem_retrato:
+            texto_x = round(self.LARGURA_CAIXA * 0.08)
+            largura_texto = round(
+                self.LARGURA_CAIXA * 0.84
+            )
 
         for linha in self.quebrar_texto(
             fala["texto"],
             self.fonte_item,
-            self.LARGURA_TEXTO_CAIXA,
+            largura_texto,
         )[:self.LINHAS_TEXTO_CAIXA]:
 
             imagem_linha = self.fonte_item.render(
@@ -325,12 +343,12 @@ class SistemaDialogos:
                 layout["cor_texto"],
             )
 
-            x_linha = layout["texto_x"]
+            x_linha = texto_x
 
             if layout["centralizar_texto"]:
 
                 x_linha += (
-                    self.LARGURA_TEXTO_CAIXA
+                    largura_texto
                     - imagem_linha.get_width()
                 ) // 2
 

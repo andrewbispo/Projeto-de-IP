@@ -2,6 +2,7 @@ import json
 import random
 import pygame
 from sys import exit
+from pathlib import Path
 
 from classes.coletavel import Coletavel
 from classes.interface_inventario import InterfaceInventario
@@ -635,6 +636,22 @@ def salvar_jogo():
     dialogo_aberto = True
 
 
+def tocar_som_interacao(interacao):
+
+    caminho = interacao.get("som")
+
+    if not caminho:
+        return
+
+    if not Path(caminho).exists():
+        return
+
+    try:
+        pygame.mixer.Sound(caminho).play()
+    except (pygame.error, OSError):
+        pass
+
+
 # Procura o objeto mais próximo para interagir
 def interagir(
     jogador,
@@ -676,7 +693,15 @@ def interagir(
 
     for area_objeto, alvo in alvos:
 
-        if jogador.rect.colliderect(area_objeto):
+        area_interacao = area_objeto
+        if isinstance(alvo, dict):
+            raio = alvo.get("raio", 24)
+            area_interacao = area_objeto.inflate(
+                raio * 2,
+                raio * 2,
+            )
+
+        if jogador.rect.colliderect(area_interacao):
 
             diferenca_x = (
                 jogador.rect.centerx
@@ -1429,6 +1454,36 @@ while game_ativo:
 
                     dialogo_aberto = False
                     sistema_cutscenes.fechar_imagem()
+
+            # ENTER também pode ativar objetos próximos
+            elif (
+                evento.key in (
+                    pygame.K_RETURN,
+                    pygame.K_KP_ENTER,
+                )
+                and cena in cenarios
+                and not interface_inventario.inventario_aberto
+                and not dialogo_aberto
+                and not loja_queijo.aberta
+            ):
+
+                info = cenarios[cena]
+                alvo = interagir(
+                    jogador,
+                    info["interacoes"],
+                    info["coletaveis"],
+                    moradores=info.get("moradores", []),
+                )
+
+                if isinstance(alvo, dict):
+
+                    tocar_som_interacao(alvo)
+
+                    if alvo.get("acao") == "som":
+                        pass
+                    elif alvo.get("texto"):
+                        texto_dialogo = alvo["texto"]
+                        dialogo_aberto = True
                     
 
             # Interações com E
@@ -1536,7 +1591,13 @@ while game_ativo:
 
                         elif alvo:
 
-                            if alvo.get("acao") == "loja_queijo":
+                            tocar_som_interacao(alvo)
+
+                            if alvo.get("acao") == "som":
+
+                                pass
+
+                            elif alvo.get("acao") == "loja_queijo":
 
                                 loja_queijo.abrir()
 
