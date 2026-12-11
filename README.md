@@ -21,9 +21,18 @@ Dividimos o código em vários arquivos para manter a organização.
 
 ### Capturas de tela
 #### Casa avó
+<img width="1344" height="948" alt="Captura de tela 2026-12-10 214726" src="https://github.com/user-attachments/assets/a034909c-8b1e-4e1e-b2db-d89c9ef27aa1" />
+<img width="1044" height="682" alt="Captura de tela 2026-12-10 214753" src="https://github.com/user-attachments/assets/19a09cbe-d43c-45a2-b669-81014cfedb56" />
+
 #### Mapa
+<img width="1136" height="891" alt="Captura de tela 2026-12-10 215006" src="https://github.com/user-attachments/assets/69cb37f7-ce2b-4e0f-9b63-aecbcab2df9b" />
+
 #### Mercado São José
+<img width="1493" height="864" alt="Captura de tela 2026-12-10 215038" src="https://github.com/user-attachments/assets/dceb2f6f-a2e7-472d-8649-4c7a83379d4b" />
+
 #### Inventário
+<img width="750" height="610" alt="Captura de tela 2026-12-10 215059" src="https://github.com/user-attachments/assets/1e6460d9-cf79-4cac-8a2c-85ce8edea72f" />
+
 #### Compra do queijo
 #### Cruz do patrão
 #### Jardim botânico
