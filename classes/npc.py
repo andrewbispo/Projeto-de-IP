@@ -19,6 +19,7 @@ class NPC:
         intervalo_ms=1800,
         sequencia_direcoes=None,
         fase=0,
+        colisao=True,  # NOVO: False = o jogador atravessa o NPC
     ):
         self.identificador = identificador
         self.nome = nome
@@ -55,11 +56,14 @@ class NPC:
             pygame.time.get_ticks() + intervalo_ms
         )
         self.sprites = None
+
+        # ALTERADO: caixa de colisão menor (40x16 nos pés, antes 56x34)
+        self.colisao = colisao
         self.area_colisao = pygame.Rect(
-            round(posicao[0] - 28),
-            round(posicao[1] - 34),
-            56,
-            34,
+            round(posicao[0] - 20),
+            round(posicao[1] - 16),
+            40,
+            16,
         )
 
     def carregar_sprites(self):
@@ -131,6 +135,7 @@ class Morador(NPC):
         fase=0,
         passos=None,
         visivel=True,
+        colisao=True,  # NOVO
     ):
         super().__init__(
             identificador,
@@ -144,6 +149,7 @@ class Morador(NPC):
             intervalo_ms,
             sequencia_direcoes,
             fase,
+            colisao,  # NOVO
         )
         self.passos = passos or []
         self.visivel = visivel
