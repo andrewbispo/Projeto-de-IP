@@ -20,7 +20,9 @@ from classes.musicas import SistemaMusicas
 
 pygame.init()
 
-janela = pygame.display.set_mode((WIDTH, HEIGHT))
+tela_cheia = False
+tela_fisica = pygame.display.set_mode((WIDTH, HEIGHT))
+janela = pygame.Surface((WIDTH, HEIGHT)).convert()
 pygame.display.set_caption("Pelas Ruas Que Andei")
 
 relogio = pygame.time.Clock()
@@ -379,6 +381,62 @@ loja_queijo = Loja(
 botao_jogar = pygame.Rect(444, 394, 310, 124)
 botao_sair = pygame.Rect(443, 537, 312, 122)
 botao_creditos = pygame.Rect(953, 777, 199, 78)
+
+fonte_tela_cheia = carregar_fonte(
+    CAMINHO_FONTE,
+    14,
+    18,
+)
+
+
+def alternar_tela_cheia():
+
+    global tela_cheia
+    global tela_fisica
+
+    tela_cheia = not tela_cheia
+
+    if tela_cheia:
+        info = pygame.display.Info()
+        tamanho_fisico = (
+            info.current_w,
+            info.current_h,
+        )
+        tela_fisica = pygame.display.set_mode(
+            tamanho_fisico,
+            pygame.FULLSCREEN,
+        )
+    else:
+        tela_fisica = pygame.display.set_mode(
+            (WIDTH, HEIGHT),
+        )
+
+
+def converter_posicao_mouse(posicao):
+
+    if not tela_cheia:
+        return posicao
+
+    largura_fisica, altura_fisica = tela_fisica.get_size()
+    escala = min(
+        largura_fisica / WIDTH,
+        altura_fisica / HEIGHT,
+    )
+    area_x = (
+        largura_fisica - round(WIDTH * escala)
+    ) // 2
+    area_y = (
+        altura_fisica - round(HEIGHT * escala)
+    ) // 2
+
+    x = round(
+        (posicao[0] - area_x) / escala
+    )
+    y = round(
+        (posicao[1] - area_y) / escala
+    )
+
+    return (x, y)
 
 
 def iniciar_introducao():
@@ -1162,32 +1220,36 @@ while game_ativo:
         # Cliques na tela
         if evento.type == pygame.MOUSEBUTTONDOWN:
 
+            posicao_logica = converter_posicao_mouse(
+                evento.pos
+            )
+
             if loja_queijo.aberta:
 
                 if evento.button == 1:
                     loja_queijo.processar_clique(
-                        evento.pos,
+                        posicao_logica,
                         jogador,
                     )
 
             elif cena == "inicio":
 
-                if botao_jogar.collidepoint(evento.pos):
+                if botao_jogar.collidepoint(posicao_logica):
 
                     iniciar_introducao()
 
-                elif botao_sair.collidepoint(evento.pos):
+                elif botao_sair.collidepoint(posicao_logica):
 
                     game_ativo = False
 
-                elif botao_creditos.collidepoint(evento.pos):
+                elif botao_creditos.collidepoint(posicao_logica):
 
                     cena = "creditos"
 
             elif sistema_mapa.aberto and evento.button == 1:
 
                 destino = sistema_mapa.destino_no_ponto(
-                    evento.pos
+                    posicao_logica
                 )
 
                 viajar_se_liberado(destino)
@@ -1199,7 +1261,7 @@ while game_ativo:
             ):
 
                 item_id = interface_inventario.item_na_posicao(
-                    evento.pos,
+                    posicao_logica,
                     jogador.inventario,
                 )
                 item = itens_por_id.get(item_id)
@@ -1218,7 +1280,11 @@ while game_ativo:
         # Teclado
         if evento.type == pygame.KEYDOWN:
 
-            if intro_estado is not None:
+            if evento.key == pygame.K_F12:
+
+                alternar_tela_cheia()
+
+            elif intro_estado is not None:
 
                 if evento.key == pygame.K_SPACE:
 
@@ -1771,6 +1837,20 @@ while game_ativo:
             (0, 0),
         )
 
+        texto_tela_cheia = fonte_tela_cheia.render(
+            "APERTE F12 PARA TELA CHEIA",
+            True,
+            (255, 255, 255),
+        )
+        texto_tela_cheia.set_alpha(220)
+        janela.blit(
+            texto_tela_cheia,
+            texto_tela_cheia.get_rect(
+                top=24,
+                right=WIDTH - 24,
+            ),
+        )
+
     # Cenários
     elif cena in cenarios:
 
@@ -2024,6 +2104,33 @@ while game_ativo:
                 - margem,
             ),
         )
+
+    largura_fisica, altura_fisica = tela_fisica.get_size()
+    escala = min(
+        largura_fisica / WIDTH,
+        altura_fisica / HEIGHT,
+    )
+    largura_render = round(WIDTH * escala)
+    altura_render = round(HEIGHT * escala)
+
+    if (
+        largura_render != largura_fisica
+        or altura_render != altura_fisica
+    ):
+        tela_fisica.fill((0, 0, 0))
+        imagem_render = pygame.transform.smoothscale(
+            janela,
+            (largura_render, altura_render),
+        )
+        tela_fisica.blit(
+            imagem_render,
+            (
+                (largura_fisica - largura_render) // 2,
+                (altura_fisica - altura_render) // 2,
+            ),
+        )
+    else:
+        tela_fisica.blit(janela, (0, 0))
 
     pygame.display.flip()
     relogio.tick(60)

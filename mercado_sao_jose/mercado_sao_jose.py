@@ -202,7 +202,7 @@ def criar_moradores(retangulo):
 def criar_mercado(retangulo, paredes_limites_destinos):
 
     return {
-        "imagem": "src/imagens/Mercado_São_José.jpg",
+        "imagem": "src/imagens/Mercado_São_José.jpeg",
         "preservar_proporcao": True,
         "escala_personagem": 0.7,
         "escala_colisao_personagem": 0.65,

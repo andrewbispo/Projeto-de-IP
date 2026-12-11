@@ -21,12 +21,12 @@ class SistemaDialogos:
             "retrato_pos": (round(50 * e), round(100 * e)),
             "retrato_tamanho": (round(200 * e), round(200 * e)),
             "nome_centro": (round(402 * e), round(69 * e)),
-            "texto_x": round(275 * e),
-            "texto_y": round(106 * e),
-            "margem_direita": round(45 * e),
+            "texto_x": round(290 * e),
+            "texto_y": round(112 * e),
+            "margem_direita": round(65 * e),
             "margem_inferior": round(92 * e),
             "altura_linha": round(28 * e),
-            "centralizar_texto": False,
+            "centralizar_texto": True,
             "cor_nome": (251, 228, 192),
             "cor_texto": (60, 35, 25),
             "dica": "PRESSIONE ENTER",
@@ -58,15 +58,21 @@ class SistemaDialogos:
         self.fonte_item = self.carregar_fonte(
             self.CAMINHO_FONTE, round(16 * e), round(26 * e)
         )
+        self.fonte_item.bold = False
+        self.fonte_item.italic = False
 
         self.fonte_nome = self.carregar_fonte(
             self.CAMINHO_FONTE, round(16 * e), round(26 * e)
         )
+        self.fonte_nome.bold = False
+        self.fonte_nome.italic = False
 
         # a dica fica em 8 para continuar legível
         self.fonte_dica = self.carregar_fonte(
             self.CAMINHO_FONTE, 8, 14
         )
+        self.fonte_dica.bold = False
+        self.fonte_dica.italic = False
         self.progresso_dialogo = 0.0
         self.ultima_fala = None
 
