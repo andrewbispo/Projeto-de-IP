@@ -1,0 +1,55 @@
+{
+  "versao": 1,
+  "cena": "casa",
+  "posicao": [
+    850,
+    640
+  ],
+  "direcao": "baixo",
+  "inventario": [],
+  "lulacoins": 0,
+  "coletaveis_coletados": [],
+  "cutscenes_vistas": [],
+  "moradores": {
+    "avo_casa": {
+      "conversou": false,
+      "visivel": false
+    },
+    "vendedora": {
+      "conversou": false,
+      "visivel": true
+    },
+    "homem_meia_noite": {
+      "conversou": false,
+      "visivel": true
+    },
+    "cria_do_ibura": {
+      "conversou": false,
+      "visivel": true
+    },
+    "homem_charque": {
+      "conversou": false,
+      "visivel": true
+    },
+    "velhinha": {
+      "conversou": false,
+      "visivel": true
+    },
+    "gato": {
+      "conversou": false,
+      "visivel": true
+    },
+    "guia_turistico": {
+      "conversou": false,
+      "visivel": true
+    },
+    "senhora_simpatica": {
+      "conversou": false,
+      "visivel": true
+    },
+    "avo_jardim": {
+      "conversou": false,
+      "visivel": true
+    }
+  }
+}

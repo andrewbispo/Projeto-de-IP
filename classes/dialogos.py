@@ -1,4 +1,3 @@
-
 import pygame
 from settings import WIDTH, HEIGHT
 
@@ -12,21 +11,26 @@ class SistemaDialogos:
         self.PERSONAGEM_PADRAO = "protagonista"
 
         self.VELOCIDADE_ANIMACAO_DIALOGO = 0.15
-        self.LARGURA_CAIXA = 1100
+
+        # 1.0 = tamanho original; menor = caixa menor
+        self.ESCALA = 0.75
+        e = self.ESCALA
+
+        self.LARGURA_CAIXA = round(1100 * e)
         self.LAYOUT_CAIXA = {
-            "retrato_pos": (50, 100),
-            "retrato_tamanho": (200, 200),
-            "nome_centro": (402, 69),
-            "texto_x": 275,
-            "texto_y": 106,
-            "margem_direita": 45,
-            "margem_inferior": 92,
-            "altura_linha": 28,
+            "retrato_pos": (round(50 * e), round(100 * e)),
+            "retrato_tamanho": (round(200 * e), round(200 * e)),
+            "nome_centro": (round(402 * e), round(69 * e)),
+            "texto_x": round(275 * e),
+            "texto_y": round(106 * e),
+            "margem_direita": round(45 * e),
+            "margem_inferior": round(92 * e),
+            "altura_linha": round(28 * e),
             "centralizar_texto": False,
             "cor_nome": (251, 228, 192),
             "cor_texto": (60, 35, 25),
             "dica": "PRESSIONE ENTER",
-            "dica_pos": (1010, 246),
+            "dica_pos": (round(1010 * e), round(246 * e)),
             "cor_dica": (125, 69, 52),
         }
         self.imagens_opcionais = {}
@@ -52,15 +56,16 @@ class SistemaDialogos:
             ) // self.LAYOUT_CAIXA["altura_linha"],
         )
         self.fonte_item = self.carregar_fonte(
-            self.CAMINHO_FONTE, 16, 26
+            self.CAMINHO_FONTE, round(16 * e), round(26 * e)
         )
 
         self.fonte_nome = self.carregar_fonte(
-            self.CAMINHO_FONTE, 16, 26
+            self.CAMINHO_FONTE, round(16 * e), round(26 * e)
         )
 
+        # a dica fica em 8 para continuar legível
         self.fonte_dica = self.carregar_fonte(
-            self.CAMINHO_FONTE, 8, 16
+            self.CAMINHO_FONTE, 8, 14
         )
         self.progresso_dialogo = 0.0
         self.ultima_fala = None

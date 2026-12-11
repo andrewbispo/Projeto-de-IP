@@ -1,7 +1,6 @@
 import random
 import pygame
 from sys import exit
-from pathlib import Path
 
 from classes.coletavel import Coletavel
 from classes.interface_inventario import InterfaceInventario
@@ -543,10 +542,7 @@ def verificar_saida(
     return None, None, None
 
 
-# Música dos créditos
-MUSICA_FINAL = "src/audio/musica/pelas_ruas_que_andei.mp3"
-MUSICA_RESERVA = "src/audio/musica/pluck.mp3"
-
+# Créditos (a música do jardim botânico continua tocando)
 CREDITOS = [
     ("PELAS RUAS QUE ANDEI", ""),
     ("Andrew Feitosa dos Santos Bispo", "Arte, personagem, colisões e coletáveis"),
@@ -557,11 +553,6 @@ CREDITOS = [
     ("Tayná Rafaelly dos Santos", "Transições entre cenários, colisões, diálogos e NPCs pontuais"),
     ("Obrigado por jogar!", "E obrigado, Recife."),
 ]
-
-
-def musica_final():
-    caminho = MUSICA_FINAL if Path(MUSICA_FINAL).exists() else MUSICA_RESERVA
-    return (caminho, 0.8)
 
 
 class Creditos:
@@ -1296,11 +1287,8 @@ while game_ativo:
                                 texto_dialogo = alvo["texto"]
                                 dialogo_aberto = True
 
-    # Atualiza a música do cenário
-    sistema_musicas.atualizar(
-        cena,
-        musica_final() if creditos.ativo else None,
-    )
+    # Atualiza a música do cenário (no final, a do jardim segue nos créditos)
+    sistema_musicas.atualizar(cena)
 
     # Tela inicial
     if cena == "inicio":
