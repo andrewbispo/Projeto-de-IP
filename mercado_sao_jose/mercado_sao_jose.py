@@ -158,6 +158,7 @@ def criar_moradores(retangulo):
                 "south",
             ),
             fase=5,
+            colisao=False,  # ALTERADO: o gato não bloqueia o jogador
         ),
         Morador(
             identificador="guia_turistico",
@@ -205,8 +206,9 @@ def criar_mercado(retangulo, paredes_limites_destinos):
         "imagem": "src/imagens/Mercado_São_José.jpeg",
         "preservar_proporcao": True,
         "escala_personagem": 0.7,
-        "escala_colisao_personagem": 0.65,
-        "mascara_colisao": "src/imagens/mascara_mercado.png",
+        "escala_colisao_personagem": 0.5,  # ALTERADO (antes 0.65)
+        # ALTERADO: máscara nova, só com balcões das barracas e bordas
+        "mascara_colisao": "src/imagens/mascara_mercado_nova.png",
         "spawn": (1000, 453),
         "paredes": paredes_limites_destinos,
         "sobreposicao": [],

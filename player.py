@@ -1,4 +1,3 @@
-
 from pathlib import Path
 
 import pygame
@@ -93,9 +92,11 @@ class Player:
             (largura, altura),
             fill=True,
         )
+        # ALTERADO: a caixa de colisão fica nos pés (parte de baixo do rect),
+        # e não no centro vertical.
         self.offset_mascara_hitbox = (
             (self.rect.width - largura) // 2,
-            (self.rect.height - altura) // 2,
+            self.rect.height - altura,
         )
 
     def load_sprites(self):
@@ -140,6 +141,36 @@ class Player:
 
         return sprites_escalados
 
+    # NOVO: retângulo da caixa de colisão reduzida (a que realmente colide)
+    @property
+    def hitbox(self):
+        return pygame.Rect(
+            self.rect.x + self.offset_mascara_hitbox[0],
+            self.rect.y + self.offset_mascara_hitbox[1],
+            *self.mascara_hitbox.get_size(),
+        )
+
+    # NOVO: um único teste de bloqueio, usando sempre a caixa reduzida
+    def _bloqueado(self, paredes, mascara_colisao, areas_npcs):
+        caixa = self.hitbox
+
+        if any(caixa.colliderect(parede) for parede in paredes):
+            return True
+
+        if any(caixa.colliderect(area) for area in (areas_npcs or [])):
+            return True
+
+        if mascara_colisao is not None:
+            return (
+                mascara_colisao.overlap(
+                    self.mascara_hitbox,
+                    caixa.topleft,
+                )
+                is not None
+            )
+
+        return False
+
     def mover_e_colidir(
         self,
         deslocamento,
@@ -155,8 +186,14 @@ class Player:
         if deslocamento == 0:
             return
 
+        # ALTERADO: paredes, NPCs e máscara usam a mesma caixa reduzida
         if mascara_colisao is not None:
             direcao = 1 if deslocamento > 0 else -1
+
+            # se já estiver dentro de algo, deixa andar para conseguir sair
+            ja_preso = self._bloqueado(
+                paredes, mascara_colisao, areas_npcs
+            )
 
             for _ in range(abs(deslocamento)):
                 if eixo == "x":
@@ -164,26 +201,8 @@ class Player:
                 else:
                     self.rect.y += direcao
 
-                colidiu_com_parede = any(
-                    self.rect.colliderect(parede)
-                    for parede in paredes
-                )
-                colidiu_com_npc = any(
-                    self.rect.colliderect(area)
-                    for area in (areas_npcs or [])
-                )
-                colidiu_com_mascara = mascara_colisao.overlap(
-                    self.mascara_hitbox,
-                    (
-                        self.rect.x + self.offset_mascara_hitbox[0],
-                        self.rect.y + self.offset_mascara_hitbox[1],
-                    ),
-                ) is not None
-
-                if (
-                    colidiu_com_parede
-                    or colidiu_com_mascara
-                    or colidiu_com_npc
+                if not ja_preso and self._bloqueado(
+                    paredes, mascara_colisao, areas_npcs
                 ):
                     if eixo == "x":
                         self.rect.x -= direcao
