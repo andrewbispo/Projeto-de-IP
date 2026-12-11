@@ -56,8 +56,12 @@ Dividimos o código em vários arquivos para manter a organização.
 <img width="750" height="610" alt="Captura de tela 2026-12-10 215059" src="https://github.com/user-attachments/assets/1e6460d9-cf79-4cac-8a2c-85ce8edea72f" />
 
 #### Compra do queijo
+
 #### Cruz do patrão
+<img width="1496" height="978" alt="Captura de tela 2026-12-10 215853" src="https://github.com/user-attachments/assets/e81ccc07-5f18-4b54-990f-e4a96923d1ff" />
+
 #### Jardim botânico
+<img width="1499" height="844" alt="Captura de tela 2026-12-10 215801" src="https://github.com/user-attachments/assets/256151dc-646c-461c-a870-f120eb46304f" />
 
 ### Ferramentas utilizadas
 * pygame - Utilizado para montar o game loop, desenhar superfícies, gerenciar eventos e tratar colisões. 
