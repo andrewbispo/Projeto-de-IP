@@ -1,4 +1,3 @@
-
 import pygame
 from settings import WIDTH, HEIGHT
 
@@ -8,6 +7,9 @@ class SistemaMapa:
     def __init__(self):
 
         self.aberto = False
+
+        # Mensagem mostrada no mapa quando um destino está bloqueado
+        self.aviso = ""
 
         # Carrega a imagem do mapa
         imagem_mapa = pygame.image.load(
@@ -64,10 +66,16 @@ class SistemaMapa:
     # Abre o mapa
     def abrir(self):
         self.aberto = True
+        self.aviso = ""
 
     # Fecha o mapa
     def fechar(self):
         self.aberto = False
+        self.aviso = ""
+
+    # Mostra uma mensagem (ex.: destino ainda bloqueado)
+    def mostrar_aviso(self, texto):
+        self.aviso = texto
 
     # Identifica o destino selecionado pelo mouse
     def destino_no_ponto(self, posicao):
@@ -139,3 +147,27 @@ class SistemaMapa:
         tela.blit(sombra, dica_rect.move(1, 1))
         tela.blit(dica, dica_rect)
 
+        # Aviso de destino bloqueado
+        if self.aviso:
+
+            aviso = self.fonte.render(
+                self.aviso, True, (255, 226, 150)
+            )
+
+            aviso_rect = aviso.get_rect(
+                center=(
+                    WIDTH // 2,
+                    self.rect.bottom - 70,
+                )
+            )
+
+            fundo = aviso_rect.inflate(24, 14)
+
+            pygame.draw.rect(
+                tela,
+                (18, 14, 30),
+                fundo,
+                border_radius=6,
+            )
+
+            tela.blit(aviso, aviso_rect)

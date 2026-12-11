@@ -1,4 +1,3 @@
-
 from settings import HEIGHT, WIDTH
 from classes.npc import Morador
 
@@ -25,14 +24,10 @@ dialogo_avo_jardim = [
     {"tipo": "dialogo", "texto": {"personagem": "avo", "texto": "No Mercado de São José eu comprava fruta com tua mãe. Na Cruz do Patrão ela morria de medo e fingia que não."}},
     {"tipo": "dialogo", "texto": {"personagem": "avo", "texto": "Essa cidade guarda um pedaço dela em cada canto."}},
     {"tipo": "dialogo", "texto": {"personagem": "protagonista", "texto": "Me leva em todos?"}},
-    {"tipo": "dialogo", "texto": {"personagem": "avo", "texto": "Levo. Um por um. Mas agora vamos pra casa."}},
-    {"tipo": "petalas", "ligadas": False},
-    {"tipo": "sumir_morador", "morador": "avo_jardim"},
-    {"tipo": "voltar_casa", "morador": "avo_casa"},
-    {"tipo": "dialogo", "texto": {"personagem": "avo", "texto": "Café passado, cuscuz no prato. Senta aqui pertinho de mim."}},
+    {"tipo": "dialogo", "texto": {"personagem": "avo", "texto": "Levo. Um por um, no nosso tempo."}},
     {"tipo": "dialogo", "texto": {"personagem": "protagonista", "texto": "Vó, como era a risada dela?"}},
     {"tipo": "dialogo", "texto": {"personagem": "avo", "texto": "Alta. Ela começava a rir antes do fim da piada. Igualzinho a tu."}},
-    {"tipo": "dialogo", "texto": {"personagem": "protagonista", "texto": "Ano que vem a gente vai no ipê juntas?"}},
+    {"tipo": "dialogo", "texto": {"personagem": "protagonista", "texto": "Ano que vem a gente vem aqui juntas?"}},
     {"tipo": "dialogo", "texto": {"personagem": "avo", "texto": "Juntas. E dessa vez é tu quem conta pra ele como a gente tá."}},
     {"tipo": "creditos"},
 ]
