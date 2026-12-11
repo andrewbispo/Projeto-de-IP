@@ -55,8 +55,6 @@ Dividimos o código em vários arquivos para manter a organização.
 #### Inventário
 <img width="750" height="610" alt="Captura de tela 2026-12-10 215059" src="https://github.com/user-attachments/assets/1e6460d9-cf79-4cac-8a2c-85ce8edea72f" />
 
-#### Compra do queijo
-
 #### Cruz do patrão
 <img width="1496" height="978" alt="Captura de tela 2026-12-10 215853" src="https://github.com/user-attachments/assets/e81ccc07-5f18-4b54-990f-e4a96923d1ff" />
 
@@ -65,6 +63,14 @@ Dividimos o código em vários arquivos para manter a organização.
 
 ### Ferramentas utilizadas
 * pygame - Utilizado para montar o game loop, desenhar superfícies, gerenciar eventos e tratar colisões. 
+* github - Usado para o versionamento e repositório do jogo.
+
+### Conceitos aprendidos em sala de aula e onde foram utilizados
+* Função - Foi usada em diversas ocasiões, como por exemplo na main.py onde utilizamos a função carregar_fonte().
+* For - Usado dentro da propria função carregar_fonte() entre outros usos.
+* If e else - Utilizado por exemplo no if pergaminho is not none.
+* Dicionários - sprites_inventario usado na main é um dicionário.
+* Listas - dialogos_pendentes usado também na main é uma lista.
 
 #### Problemas e erros
 * Maior erro: Pouca modulação deixando o main muito bagunçado. Nós tivemos que parar os trabalhos para arrumar o main.
