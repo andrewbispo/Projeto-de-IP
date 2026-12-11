@@ -1,3 +1,4 @@
+import json
 import random
 import pygame
 from sys import exit
@@ -409,6 +410,73 @@ def viajar_pelo_mapa(nome_cena):
             preparar_proximo_passo,
         )
 
+
+# Progresso: Mercado -> Cruz do Patrão -> Jardim Botânico
+cruz_concluida = False
+
+
+def destino_liberado(nome_cena):
+
+    if nome_cena == "cruz_patrao":
+        return jogador.possui_item("queijo_manteiga")
+
+    if nome_cena == "jardim_botanico":
+        return cruz_concluida
+
+    return True
+
+
+def viajar_se_liberado(destino):
+
+    if destino is None:
+        return
+
+    nome_cena = destino["cena"]
+
+    if destino_liberado(nome_cena):
+        viajar_pelo_mapa(nome_cena)
+    elif nome_cena == "cruz_patrao":
+        sistema_mapa.mostrar_aviso(
+            "Compre o queijo de manteiga no mercado antes de ir."
+        )
+    else:
+        sistema_mapa.mostrar_aviso(
+            "Você ainda precisa terminar a Cruz do Patrão."
+        )
+
+
+# Salvar progresso (tecla F5)
+CAMINHO_SAVE = "progresso.json"
+
+
+def salvar_jogo():
+
+    global texto_dialogo
+    global dialogo_aberto
+
+    dados = {
+        "cena": cena,
+        "pos": list(jogador.rect.topleft),
+        "inventario": sorted(jogador.inventario),
+        "lulacoins": jogador.lulacoins,
+        "cruz_concluida": cruz_concluida,
+        "moradores": {
+            morador.identificador: {
+                "conversou": morador.conversou,
+                "visivel": morador.visivel,
+            }
+            for info in cenarios.values()
+            for morador in info.get("moradores", [])
+        },
+    }
+
+    with open(CAMINHO_SAVE, "w", encoding="utf-8") as arquivo:
+        json.dump(dados, arquivo, ensure_ascii=False, indent=2)
+
+    texto_dialogo = "Progresso salvo!"
+    dialogo_aberto = True
+
+
 # Procura o objeto mais próximo para interagir
 def interagir(
     jogador,
@@ -580,7 +648,7 @@ class Creditos:
 
         tempo = (pygame.time.get_ticks() - self.inicio) / 1000
 
-        # a casa vai escurecendo aos poucos antes de os nomes subirem
+        # a cena vai escurecendo aos poucos antes de os nomes subirem
         veu = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
         veu.fill((8, 10, 30, min(225, int(tempo * 55))))
         tela.blit(veu, (0, 0))
@@ -1022,10 +1090,7 @@ while game_ativo:
                     evento.pos
                 )
 
-                if destino:
-                    viajar_pelo_mapa(
-                        destino["cena"]
-                    )
+                viajar_se_liberado(destino)
 
             elif (
                 interface_inventario.inventario_aberto
@@ -1053,7 +1118,19 @@ while game_ativo:
         # Teclado
         if evento.type == pygame.KEYDOWN:
 
-            if loja_queijo.aberta:
+            # F5 salva o progresso
+            if (
+                evento.key == pygame.K_F5
+                and cena in cenarios
+                and not dialogo_aberto
+                and not loja_queijo.aberta
+                and not interface_inventario.inventario_aberto
+                and not (cena == "cruz_patrao" and fase_cruz.cruz_game_over)
+            ):
+
+                salvar_jogo()
+
+            elif loja_queijo.aberta:
                 loja_queijo.processar_tecla(
                     evento.key,
                     jogador,
@@ -1083,10 +1160,7 @@ while game_ativo:
 
                     destino = sistema_mapa.destino_por_tecla(evento.key)
 
-                    if destino:
-                        viajar_pelo_mapa(
-                            destino["cena"]
-                        )
+                    viajar_se_liberado(destino)
 
             elif (
                 evento.key == pygame.K_m
@@ -1404,9 +1478,11 @@ while game_ativo:
                 cachorro_rua.draw(janela)
 
         # Camada da frente do monumento
+        # Ao concluir a Cruz do Patrão, o jogador segue para o jardim botânico
         if cena == "cruz_patrao":
             if fase_cruz.desenhar_frente(janela, jogador):
-                sistema_mapa.abrir()
+                cruz_concluida = True
+                trocar_cena("jardim_botanico")
 
         if pode_mover:
             alvo_interacao = interagir(

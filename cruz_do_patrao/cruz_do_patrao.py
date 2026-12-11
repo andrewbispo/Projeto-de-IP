@@ -1,4 +1,3 @@
-
 import pygame
 from pathlib import Path
 from settings import WIDTH, HEIGHT
@@ -260,7 +259,7 @@ class CruzDoPatrao:
             )
 
             dica = self.fonte_comandos_mapa.render(
-                "Vá até a saída ou pressione M para abrir o mapa",
+                "Vá até a saída para seguir",
                 True,
                 (255, 255, 255),
             )
