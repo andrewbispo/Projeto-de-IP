@@ -51,8 +51,8 @@ class CruzDoPatrao:
         self.fantasmas_cruz = []
 
         self.tempo_cruz_inicio = None
-        self.tempo_cruz_restante = 60
-        self.TEMPO_FASE_CRUZ = 60
+        self.tempo_cruz_restante = 30
+        self.TEMPO_FASE_CRUZ = 30
 
         self.cruz_ativa = False
         self.cruz_vitoria = False

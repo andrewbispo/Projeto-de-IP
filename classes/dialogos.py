@@ -67,6 +67,14 @@ class SistemaDialogos:
         self.fonte_nome.bold = False
         self.fonte_nome.italic = False
 
+        self.fonte_nome_meia_noite = self.carregar_fonte(
+            self.CAMINHO_FONTE,
+            round(10 * e),
+            round(18 * e),
+        )
+        self.fonte_nome_meia_noite.bold = False
+        self.fonte_nome_meia_noite.italic = False
+
         # a dica fica em 8 para continuar legível
         self.fonte_dica = self.carregar_fonte(
             self.CAMINHO_FONTE, 8, 14
@@ -169,6 +177,7 @@ class SistemaDialogos:
         cadastro = self.personagens.get(chave, {})
 
         return {
+            "chave": chave,
             "texto": fala.get("texto") or "",
             "nome": (
                 fala["nome"]
@@ -301,7 +310,12 @@ class SistemaDialogos:
 
         if fala["nome"]:
 
-            nome = self.fonte_nome.render(
+            fonte_nome = (
+                self.fonte_nome_meia_noite
+                if fala["chave"] == "homem_meia_noite"
+                else self.fonte_nome
+            )
+            nome = fonte_nome.render(
                 fala["nome"],
                 False,
                 layout["cor_nome"],

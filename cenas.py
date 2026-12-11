@@ -24,6 +24,10 @@ personagens = {
         "nome": "Vendedor",
         "retrato": "src/imagens/vendedor.png",
     },
+    "homem_meia_noite": {
+        "nome": "Homem da Meia-Noite",
+        "retrato": "src/sprites/npc homem da meia noite/south.png",
+    },
 }
 
 descricoes_itens = {

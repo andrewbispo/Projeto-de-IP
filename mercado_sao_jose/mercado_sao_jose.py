@@ -79,6 +79,22 @@ def criar_moradores(retangulo):
             posicao=(764, 312),
             area_interacao=retangulo(664, 212, 864, 412),
             texto="cuidado com a perna cabeluda!!!!",
+            passos=[
+                {
+                    "tipo": "dialogo",
+                    "texto": {
+                        "personagem": "homem_meia_noite",
+                        "texto": "Ei, eu conheço você. E conheço sua avó também.",
+                    },
+                },
+                {
+                    "tipo": "dialogo",
+                    "texto": {
+                        "personagem": "homem_meia_noite",
+                        "texto": "Se você está procurando por ela, talvez ache-a na Cruz do Patrão. Tome cuidado, pois lá você pode se machucar!",
+                    },
+                },
+            ],
             intervalo_ms=1500,
             sequencia_direcoes=(
                 "south",

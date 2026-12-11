@@ -7,6 +7,8 @@ class SistemaMusicas:
     VOLUME_JARDIM = 0.2
     JARDIM_INICIO = 37
     JARDIM_FIM = 110
+    MUSICA_CRUZ = "src/audio/musica/cruz_do_patrao_undyne.mp3"
+    VOLUME_CRUZ = 0.7
 
     def __init__(self):
 
@@ -15,6 +17,10 @@ class SistemaMusicas:
             "casa": ("src/audio/musica/pluck.mp3", 0.6),
             "quarto_avo": ("src/audio/musica/pluck.mp3", 0.6),
             "rua": ("src/audio/musica/pluck.mp3", 0.6),
+            "cruz_patrao": (
+                self.MUSICA_CRUZ,
+                self.VOLUME_CRUZ,
+            ),
         }
 
         self.faixa_atual = None
