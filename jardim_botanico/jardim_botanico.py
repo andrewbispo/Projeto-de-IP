@@ -14,7 +14,7 @@ dialogo_avo_jardim = [
     {"tipo": "dialogo", "texto": {"personagem": "avo", "texto": "Desculpa. Hoje é aniversário da tua mãe, e eu não consegui te falar."}},
     {"tipo": "abraco", "morador": "avo_jardim"},
     {"tipo": "dialogo", "texto": {"personagem": "avo", "texto": "Eu não quis te acordar, e eu ia voltar rapidinho de qualquer jeito."}},
-    {"tipo": "dialogo", "texto": {"personagem": "avo", "texto": "Plantei esse ipê quando ela nasceu. Todo ano venho contar pra ele como a gente tá."}},
+    {"tipo": "dialogo", "texto": {"personagem": "avo", "texto": "Plantei um ipê aí quando ela nasceu. Todo ano venho contar pra ela como a gente tá."}},
     {"tipo": "dialogo", "texto": {"personagem": "protagonista", "texto": "E o que a senhora contou esse ano?"}},
     {"tipo": "dialogo", "texto": {"personagem": "avo", "texto": "Que eu tava com medo de não dar conta de te criar."}},
     {"tipo": "dialogo", "texto": {"personagem": "protagonista", "texto": "A senhora dá conta. Só não precisa fazer isso sozinha. Eu tô aqui."}},
